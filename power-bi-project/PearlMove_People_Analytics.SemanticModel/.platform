@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "PearlMove_People_Analytics"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5f9aff8d-d928-45a4-aea2-f901938bc11a"
+  }
+}

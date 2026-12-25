@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/1.4.0/schema.json",
+  "displayName": "Recruitment - Chart view",
+  "name": "0c8383b1b505350a1dd3",
+  "options": {
+    "targetVisualNames": [
+      "74de5e6f2ba08284f7a9",
+      "67c26092d507837d5f61"
+    ],
+    "applyOnlyToTargetVisuals": true,
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "0f5ec7b0b788241d9ca7",
+    "sections": {
+      "0f5ec7b0b788241d9ca7": {
+        "visualContainers": {
+          "74de5e6f2ba08284f7a9": {
+            "singleVisual": {
+              "visualType": "lineClusteredColumnComboChart",
+              "objects": {}
+            }
+          },
+          "67c26092d507837d5f61": {
+            "singleVisual": {
+              "visualType": "pivotTable",
+              "objects": {},
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/1.4.0/schema.json",
+  "displayName": "Workforce - Chart view",
+  "name": "565442888474633dd0c3",
+  "options": {
+    "targetVisualNames": [
+      "29054780bc468d80a6fe",
+      "d0b42cb5f3a09d28c7bc"
+    ],
+    "applyOnlyToTargetVisuals": true,
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "c1eec218e25c59d3e0e0",
+    "sections": {
+      "c1eec218e25c59d3e0e0": {
+        "visualContainers": {
+          "29054780bc468d80a6fe": {
+            "singleVisual": {
+              "visualType": "lineClusteredColumnComboChart",
+              "objects": {}
+            }
+          },
+          "d0b42cb5f3a09d28c7bc": {
+            "singleVisual": {
+              "visualType": "pivotTable",
+              "objects": {},
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

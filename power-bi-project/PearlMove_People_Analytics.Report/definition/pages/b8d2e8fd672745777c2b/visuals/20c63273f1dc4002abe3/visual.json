@@ -1,0 +1,212 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "20c63273f1dc4002abe3",
+  "position": {
+    "x": 24,
+    "y": 84,
+    "z": 8000,
+    "height": 972,
+    "width": 928,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "ABOUT THE DATA",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#93C5FD",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "PearlMove Technologies (Pvt) Ltd is a fictional Sri Lankan ride-hailing and delivery technology company. All people, numbers and events are generated for a Power BI training assignment; any resemblance to a real company or person is coincidental.",
+                    "textStyle": {
+                      "fontSize": "13pt",
+                      "color": "#CBD5E1",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Source file: PearlMove_HR_Data_2022-2025.xlsx (Employees, Recruitment, Performance, Leave, Departments, Locations, Job_Levels, Salary_Grades, KPI_Targets). Period: January 2022 to December 2025. Salaries are monthly basic pay in LKR.",
+                    "textStyle": {
+                      "fontSize": "13pt",
+                      "color": "#CBD5E1",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Power Query: one shared Source_Workbook query feeds every table. Steps promote headers, trim text, set data types, turn gender codes into labels, standardise leave types, remove 140 duplicate leave rows, map department names to IDs, merge salary-grade midpoints and each employee's latest rating, and add age, tenure and band columns. The date table is generated in Power Query.",
+                    "textStyle": {
+                      "fontSize": "13pt",
+                      "color": "#CBD5E1",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Model: star schema. Dim_Department (Division > Department), Dim_Location (Province > City > Office), Dim_Job_Level and Dim_Date (Year > Quarter > Month) filter Employees, Recruitment, Performance and Leave. Join and exit dates use inactive relationships that measures switch on with USERELATIONSHIP.",
+                    "textStyle": {
+                      "fontSize": "13pt",
+                      "color": "#CBD5E1",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Measures sit in the _Measures table in six levels: L1 base counts and sums, L2 KPIs built from L1, L3 time intelligence, L4 targets and status, L5 formatting colours and titles, L6 card details (vs last year, targets) and top / bottom 3 rankings.",
+                    "textStyle": {
+                      "fontSize": "13pt",
+                      "color": "#CBD5E1",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Notes - About the data'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#16213A'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "14D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "14D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

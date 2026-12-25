@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/1.4.0/schema.json",
+  "displayName": "Attrition - Chart view",
+  "name": "ce36b7fa940b4431e237",
+  "options": {
+    "targetVisualNames": [
+      "08d944c4537334c56d80",
+      "945a3c052d76fdd54f2a"
+    ],
+    "applyOnlyToTargetVisuals": true,
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "8291e1e4df361011a2c1",
+    "sections": {
+      "8291e1e4df361011a2c1": {
+        "visualContainers": {
+          "08d944c4537334c56d80": {
+            "singleVisual": {
+              "visualType": "lineClusteredColumnComboChart",
+              "objects": {}
+            }
+          },
+          "945a3c052d76fdd54f2a": {
+            "singleVisual": {
+              "visualType": "pivotTable",
+              "objects": {},
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

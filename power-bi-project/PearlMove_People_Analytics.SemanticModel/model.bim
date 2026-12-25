@@ -1,0 +1,2929 @@
+{
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-US",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "_Measures",
+        "lineageTag": "aebb0966-0e6b-465e-891e-779ec4d50445",
+        "columns": [
+          {
+            "name": "Measure Table",
+            "dataType": "string",
+            "sourceColumn": "Measure Table",
+            "lineageTag": "664bbf9f-d074-4ec3-8835-bd9f98b2dec9",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "_Measures",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = #table(type table [Measure Table = text], {})",
+                "in",
+                "    Source"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Period End Date",
+            "expression": "MAX ( Dim_Date[Date] )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "4afa6190-dc92-4f6f-9535-b0c6bd5880eb",
+            "formatString": "dd mmm yyyy"
+          },
+          {
+            "name": "Period Start Date",
+            "expression": "MIN ( Dim_Date[Date] )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "b170005b-bfdb-495b-bc1d-111801531cc8",
+            "formatString": "dd mmm yyyy"
+          },
+          {
+            "name": "Months in Period",
+            "expression": "COUNTROWS ( VALUES ( Dim_Date[Month_Start] ) )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "89d3269d-cfe0-4c48-a02f-abd8cbe4e27b",
+            "formatString": "0"
+          },
+          {
+            "name": "Active Headcount",
+            "expression": "VAR _d = MAX ( Dim_Date[Date] )\nRETURN\n    CALCULATE ( COUNTROWS ( Employees ), REMOVEFILTERS ( Dim_Date ), Employees[Join_Date] <= _d, ISBLANK ( Employees[Exit_Date] ) || Employees[Exit_Date] > _d )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "7c49f320-6f5f-42f7-855d-153c1b2618f0",
+            "formatString": "#,0",
+            "description": "Employees on the payroll at the end of the selected period"
+          },
+          {
+            "name": "Opening Headcount",
+            "expression": "VAR _d = MIN ( Dim_Date[Date] ) - 1\nRETURN\n    CALCULATE ( COUNTROWS ( Employees ), REMOVEFILTERS ( Dim_Date ), Employees[Join_Date] <= _d, ISBLANK ( Employees[Exit_Date] ) || Employees[Exit_Date] > _d )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "556c15aa-589a-4a45-806c-0e43efc4fcac",
+            "formatString": "#,0",
+            "description": "Employees on the payroll the day before the period starts"
+          },
+          {
+            "name": "Average Headcount",
+            "expression": "DIVIDE ( [Opening Headcount] + [Active Headcount], 2 )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "5dbe0fbc-bb8a-4819-bcc2-6dffebf41ec8",
+            "formatString": "#,0"
+          },
+          {
+            "name": "New Hires",
+            "expression": "VAR _s = MIN ( Dim_Date[Date] )\nVAR _e = MAX ( Dim_Date[Date] )\nRETURN\n    CALCULATE ( COUNTROWS ( Employees ), USERELATIONSHIP ( Dim_Date[Date], Employees[Join_Date] ),\n        Employees[Join_Date] >= _s, Employees[Join_Date] <= _e )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "0dc152ea-bb51-4595-910d-0e159cdd411c",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Leavers",
+            "expression": "VAR _s = MIN ( Dim_Date[Date] )\nVAR _e = MAX ( Dim_Date[Date] )\nRETURN\n    CALCULATE ( COUNTROWS ( Employees ), USERELATIONSHIP ( Dim_Date[Date], Employees[Exit_Date] ),\n        Employees[Exit_Date] >= _s, Employees[Exit_Date] <= _e )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "cc556efb-0afe-47fe-9f87-54bc8e1839fc",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Voluntary Leavers",
+            "expression": "CALCULATE ( [Leavers], Employees[Exit_Type] = \"Voluntary\" )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "4d39a587-fb10-4cbe-8190-44030e63e75f",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Involuntary Leavers",
+            "expression": "CALCULATE ( [Leavers], Employees[Exit_Type] = \"Involuntary\" )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "58205006-c29e-4908-8cd3-56955b6d0bb9",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Regrettable Leavers",
+            "expression": "CALCULATE ( [Leavers], Employees[Is_Regrettable] = TRUE () )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "b33836b2-f226-4c67-8146-6f9fa52a81e5",
+            "formatString": "#,0",
+            "description": "Voluntary leavers whose last rating was 4 or 5"
+          },
+          {
+            "name": "Female Headcount",
+            "expression": "CALCULATE ( [Active Headcount], Employees[Gender] = \"Female\" )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "19b67cf3-de23-46c1-9364-d6892179b994",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Budget Headcount",
+            "expression": "SUM ( Dim_Department[Budget_Headcount_2025] )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "04cc2e23-8d12-44af-8fb4-4918d9a756bc",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Requisitions Filled",
+            "expression": "CALCULATE ( COUNTROWS ( Recruitment ), Recruitment[Status] = \"Filled\" )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "4007eb69-0a89-4d26-b80a-4e9c9b21d07f",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Open Requisitions",
+            "expression": "VAR _d = MAX ( Dim_Date[Date] )\nRETURN\n    CALCULATE (\n        COUNTROWS ( Recruitment ),\n        REMOVEFILTERS ( Dim_Date ),\n        Recruitment[Open_Date] <= _d,\n        ISBLANK ( Recruitment[Offer_Accepted_Date] ) || Recruitment[Offer_Accepted_Date] > _d,\n        Recruitment[Status] <> \"Cancelled\"\n    )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "597a3430-981c-4b49-bb0e-3b78044e9933",
+            "formatString": "#,0",
+            "description": "Requisitions open and not yet filled at the end of the period"
+          },
+          {
+            "name": "Applicants",
+            "expression": "SUM ( Recruitment[Applicants] )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "2661cd0a-5d9e-4165-8b80-cc7ab1d04776",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Interviewed",
+            "expression": "SUM ( Recruitment[Interviewed] )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "1cd0859e-8927-4ce3-bbb5-0d289d5dc678",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Offers Made",
+            "expression": "SUM ( Recruitment[Offers_Made] )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "daae683b-0a44-4463-864c-0ca9962b12c6",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Offers Accepted",
+            "expression": "SUM ( Recruitment[Offers_Accepted] )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "2725dd11-b61d-4a67-a30c-ad699892a552",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Recruitment Cost (LKR)",
+            "expression": "CALCULATE ( SUM ( Recruitment[Recruitment_Cost_LKR] ), Recruitment[Status] = \"Filled\" )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "dd7ecb88-5524-4787-b791-78fb80d612e9",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Monthly Payroll (LKR)",
+            "expression": "VAR _d = MAX ( Dim_Date[Date] )\nVAR _active = FILTER ( Employees, Employees[Join_Date] <= _d && ( ISBLANK ( Employees[Exit_Date] ) || Employees[Exit_Date] > _d ) )\nRETURN\n    SUMX ( _active, Employees[Monthly_Salary_LKR] )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "867c238d-65fd-42bf-ab1c-9e3110f90663",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Reviews",
+            "expression": "COUNTROWS ( Performance )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "ed3d6ebe-5daf-4da8-b10b-31fceef5b43d",
+            "formatString": "#,0"
+          },
+          {
+            "name": "High Performers",
+            "expression": "CALCULATE ( COUNTROWS ( Performance ), Performance[Rating] >= 4 )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "59077442-8a7d-4006-8f8a-13b6c4806eef",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Promotions",
+            "expression": "CALCULATE ( COUNTROWS ( Performance ), Performance[Promoted] = \"Yes\" )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "64bc491e-b233-457a-a6d1-ce984da33095",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Training Hours",
+            "expression": "SUM ( Performance[Training_Hours] )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "40ab2ee9-fc4f-4153-8d7c-e66f52946142",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Leave Days",
+            "expression": "SUM ( Leave[Days] )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "b36ef80f-bd38-49e4-9d3b-0a105b1a0318",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Unplanned Leave Days",
+            "expression": "CALCULATE ( SUM ( Leave[Days] ), Leave[Leave_Category] = \"Unplanned\" )",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "4c081aa9-6c5c-4071-8273-054af1348383",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Scheduled Working Days",
+            "expression": "-- headcount at each month end x 22 working days\nSUMX (\n    VALUES ( Dim_Date[Month_Start] ),\n    VAR _me = EOMONTH ( Dim_Date[Month_Start], 0 )\n    RETURN\n        CALCULATE ( COUNTROWS ( Employees ), REMOVEFILTERS ( Dim_Date ), Employees[Join_Date] <= _me,\n                    ISBLANK ( Employees[Exit_Date] ) || Employees[Exit_Date] > _me ) * 22\n)",
+            "displayFolder": "L1 Base Measures",
+            "lineageTag": "5d4e47d2-ad4c-4715-9801-e1a64ae8bb19",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Attrition Rate",
+            "expression": "DIVIDE ( [Leavers], [Average Headcount] ) * DIVIDE ( 12, [Months in Period] )",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "53e77c28-4988-4a89-b0af-71033b6d8e15",
+            "formatString": "0.0%",
+            "description": "Leavers / average headcount, annualised so that any period length can be compared"
+          },
+          {
+            "name": "Voluntary Attrition Rate",
+            "expression": "DIVIDE ( [Voluntary Leavers], [Average Headcount] ) * DIVIDE ( 12, [Months in Period] )",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "00d2bfb6-ef9f-4ea1-8bfc-d693702de075",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Regrettable Leaver %",
+            "expression": "DIVIDE ( [Regrettable Leavers], [Voluntary Leavers] )",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "2ec87957-d5d5-47bb-b21c-8ce6f01d38d4",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Net Headcount Change",
+            "expression": "[New Hires] - [Leavers]",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "7977443f-84fc-4da1-849f-9db44b3fc164",
+            "formatString": "+#,0;-#,0;0"
+          },
+          {
+            "name": "Female %",
+            "expression": "DIVIDE ( [Female Headcount], [Active Headcount] )",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "69847ccf-c91e-46f6-a2e1-635055915c04",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Headcount vs Budget %",
+            "expression": "DIVIDE ( [Active Headcount], [Budget Headcount] )",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "baeab00f-ee62-425a-b041-5c7fa57bf912",
+            "formatString": "0%"
+          },
+          {
+            "name": "Average Tenure (Years)",
+            "expression": "VAR _d = MAX ( Dim_Date[Date] )\nVAR _active = FILTER ( Employees, Employees[Join_Date] <= _d && ( ISBLANK ( Employees[Exit_Date] ) || Employees[Exit_Date] > _d ) )\nRETURN\n    AVERAGEX ( _active, DATEDIFF ( Employees[Join_Date], _d, DAY ) / 365.25 )",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "69c3fa18-56fc-4963-bee1-4e25e722a2b6",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Average Age",
+            "expression": "VAR _d = MAX ( Dim_Date[Date] )\nVAR _active = FILTER ( Employees, Employees[Join_Date] <= _d && ( ISBLANK ( Employees[Exit_Date] ) || Employees[Exit_Date] > _d ) )\nRETURN\n    AVERAGEX ( _active, DATEDIFF ( Employees[Date_of_Birth], _d, DAY ) / 365.25 )",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "60d7ca58-569a-465f-8060-d19965c8851c",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Average Tenure at Exit (Years)",
+            "expression": "VAR _s = MIN ( Dim_Date[Date] )\nVAR _e = MAX ( Dim_Date[Date] )\nRETURN\n    CALCULATE (\n        AVERAGEX ( Employees, DATEDIFF ( Employees[Join_Date], Employees[Exit_Date], DAY ) / 365.25 ),\n        USERELATIONSHIP ( Dim_Date[Date], Employees[Exit_Date] ),\n        Employees[Exit_Date] >= _s, Employees[Exit_Date] <= _e\n    )",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "d6541bdb-1da0-416a-87cb-2da0f060b57a",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Average Time to Hire (Days)",
+            "expression": "CALCULATE ( AVERAGE ( Recruitment[Time_to_Hire_Days] ), Recruitment[Status] = \"Filled\" )",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "c79ebfdb-9129-4fcc-9f6f-59b606425056",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Offer Acceptance Rate",
+            "expression": "DIVIDE ( [Offers Accepted], [Offers Made] )",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "c7a75146-acbe-45ec-8780-f7759cd9f62b",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Cost per Hire (LKR)",
+            "expression": "DIVIDE ( [Recruitment Cost (LKR)], [Requisitions Filled] )",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "58ac1d6c-5fcf-4dcc-a74b-b08e4df90be6",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Applicants per Hire",
+            "expression": "DIVIDE ( [Applicants], [Requisitions Filled] )",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "9f083b13-8124-4cef-b53d-f659a5fc7989",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Funnel Value",
+            "expression": "SWITCH (\n    SELECTEDVALUE ( Funnel_Stage[Stage_Order] ),\n    1, [Applicants],\n    2, [Interviewed],\n    3, [Offers Made],\n    4, [Offers Accepted]\n)",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "027b4b68-15ec-4563-bf58-0ed87f698501",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Average Monthly Salary (LKR)",
+            "expression": "VAR _d = MAX ( Dim_Date[Date] )\nVAR _active = FILTER ( Employees, Employees[Join_Date] <= _d && ( ISBLANK ( Employees[Exit_Date] ) || Employees[Exit_Date] > _d ) )\nRETURN\n    AVERAGEX ( _active, Employees[Monthly_Salary_LKR] )",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "2524a7ed-59c7-47d2-a249-a65da9b1df02",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Compa-Ratio",
+            "expression": "VAR _d = MAX ( Dim_Date[Date] )\nVAR _active = FILTER ( Employees, Employees[Join_Date] <= _d && ( ISBLANK ( Employees[Exit_Date] ) || Employees[Exit_Date] > _d ) )\nRETURN\n    AVERAGEX ( _active, Employees[Compa_Ratio] )",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "a7b176b8-f47e-4d3e-aff1-6be97d7db13c",
+            "formatString": "0.00",
+            "description": "Salary / grade midpoint for the job family and level (1.00 = on midpoint)"
+          },
+          {
+            "name": "Gender Pay Gap %",
+            "expression": "VAR _male = CALCULATE ( [Average Monthly Salary (LKR)], Employees[Gender] = \"Male\" )\nVAR _female = CALCULATE ( [Average Monthly Salary (LKR)], Employees[Gender] = \"Female\" )\nRETURN\n    DIVIDE ( _male - _female, _male )",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "020f1135-b086-4fb9-aa1c-384e26ab4c24",
+            "formatString": "0.0%",
+            "description": "Unadjusted: difference in average pay, not like-for-like roles"
+          },
+          {
+            "name": "Average Rating",
+            "expression": "AVERAGE ( Performance[Rating] )",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "2e917c3e-01d6-4c2a-91bc-1295e5e287a7",
+            "formatString": "0.00"
+          },
+          {
+            "name": "High Performer %",
+            "expression": "DIVIDE ( [High Performers], [Reviews] )",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "a4a32a40-7db9-4925-883d-2fb4d1f42329",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Promotion Rate",
+            "expression": "DIVIDE ( [Promotions], [Reviews] )",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "26881cc5-86e7-4597-8790-a9262fe22b5f",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Average Training Hours",
+            "expression": "DIVIDE ( [Training Hours], [Reviews] )",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "d5778387-19b8-4d56-91e7-e63c64fc6841",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Absenteeism Rate",
+            "expression": "DIVIDE ( [Unplanned Leave Days], [Scheduled Working Days] )",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "22bfba03-9f5d-48ea-9cc9-a68864c33e3c",
+            "formatString": "0.00%",
+            "description": "Unplanned leave days (casual, medical, no-pay) / scheduled working days"
+          },
+          {
+            "name": "Rolling 12M Attrition Rate",
+            "expression": "VAR _end = MAX ( Dim_Date[Date] )\nVAR _startPrev = EDATE ( _end, -12 )\nVAR _leavers =\n    CALCULATE ( COUNTROWS ( Employees ), REMOVEFILTERS ( Dim_Date ), Employees[Exit_Date] > _startPrev, Employees[Exit_Date] <= _end )\nVAR _hcStart =\n    CALCULATE ( COUNTROWS ( Employees ), REMOVEFILTERS ( Dim_Date ), Employees[Join_Date] <= _startPrev,\n                ISBLANK ( Employees[Exit_Date] ) || Employees[Exit_Date] > _startPrev )\nVAR _hcEnd =\n    CALCULATE ( COUNTROWS ( Employees ), REMOVEFILTERS ( Dim_Date ), Employees[Join_Date] <= _end,\n                ISBLANK ( Employees[Exit_Date] ) || Employees[Exit_Date] > _end )\nRETURN\n    IF ( _end >= DATE ( 2022, 12, 31 ), DIVIDE ( _leavers, DIVIDE ( _hcStart + _hcEnd, 2 ) ) )",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "2de876dc-e68e-47a1-8c63-8063be643ecd",
+            "formatString": "0.0%",
+            "description": "Leavers in the 12 months to the period end / average headcount (from Dec 2022, when 12 months of data exist)"
+          },
+          {
+            "name": "Active Headcount PY",
+            "expression": "CALCULATE ( [Active Headcount], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "0acbe910-7d30-4828-82d2-2dd5445ee1a3",
+            "formatString": "#,0"
+          },
+          {
+            "name": "New Hires PY",
+            "expression": "CALCULATE ( [New Hires], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "d25a4c6c-41ac-472d-a551-c38ad662d703",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Leavers PY",
+            "expression": "CALCULATE ( [Leavers], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "a559346b-078a-4cf8-9f59-5e4705def755",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Attrition Rate PY",
+            "expression": "CALCULATE ( [Attrition Rate], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "c5c025df-dcf7-48bc-8b89-e8c1f59d192f",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Average Time to Hire (Days) PY",
+            "expression": "CALCULATE ( [Average Time to Hire (Days)], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "eb02451e-39c7-4c42-880c-4a3d5f5ca786",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Absenteeism Rate PY",
+            "expression": "CALCULATE ( [Absenteeism Rate], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "0460b4cb-fa7b-422a-9db2-9ec6f529e0ec",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Average Monthly Salary (LKR) PY",
+            "expression": "CALCULATE ( [Average Monthly Salary (LKR)], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "8fe886a5-b405-4260-8dac-278d0fe68c73",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Headcount YoY %",
+            "expression": "DIVIDE ( [Active Headcount] - [Active Headcount PY], [Active Headcount PY] )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "7e450c75-fb48-4ad5-9f68-2044a5beafe6",
+            "formatString": "+0.0%;-0.0%;0.0%"
+          },
+          {
+            "name": "Hires YoY %",
+            "expression": "DIVIDE ( [New Hires] - [New Hires PY], [New Hires PY] )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "eb79736d-e17a-4604-802d-1bf11bfd0814",
+            "formatString": "+0.0%;-0.0%;0.0%"
+          },
+          {
+            "name": "Attrition Change vs PY (pts)",
+            "expression": "( [Attrition Rate] - [Attrition Rate PY] ) * 100",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "f3c4820b-361d-4579-9dd8-eab7c67f2898",
+            "formatString": "+0.0\" pts\";-0.0\" pts\";0.0\" pts\""
+          },
+          {
+            "name": "Hires YTD",
+            "expression": "CALCULATE ( [New Hires], DATESYTD ( Dim_Date[Date] ) )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "b59fd979-b965-4c15-be85-090712d24a02",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Leavers YTD",
+            "expression": "CALCULATE ( [Leavers], DATESYTD ( Dim_Date[Date] ) )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "7f7c7e90-907d-4f19-8a87-7b03dfd2d50c",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Headcount Dec 2025",
+            "expression": "CALCULATE ( [Active Headcount], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2025 )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "22183d32-223a-4345-9b12-2405e7a55cd5",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Attrition Rate 2025",
+            "expression": "CALCULATE ( [Attrition Rate], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2025 )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "d82d598d-4741-491f-9a1b-fcd71ef9b360",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Hires 2025",
+            "expression": "CALCULATE ( [New Hires], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2025 )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "f8094b8f-ed7f-41ce-a7fd-3b21814123ae",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Time to Hire 2025",
+            "expression": "CALCULATE ( [Average Time to Hire (Days)], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2025 )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "5394ce00-a69a-4546-86c8-bd6b24163c2c",
+            "formatString": "0.0\" days\""
+          },
+          {
+            "name": "Absenteeism Rate 2025",
+            "expression": "CALCULATE ( [Absenteeism Rate], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2025 )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "6a01baff-2cd5-494d-9de5-2d97ed90b041",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Attrition Target",
+            "expression": "LOOKUPVALUE ( KPI_Targets[Target], KPI_Targets[KPI], \"Attrition Rate\" )",
+            "displayFolder": "L4 Targets and Status",
+            "lineageTag": "2d4488b0-a5db-49b1-8b5b-e231059c93b3",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Voluntary Attrition Target",
+            "expression": "LOOKUPVALUE ( KPI_Targets[Target], KPI_Targets[KPI], \"Voluntary Attrition Rate\" )",
+            "displayFolder": "L4 Targets and Status",
+            "lineageTag": "58372a0e-3e22-4806-afe7-1494de6dc1cf",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Time to Hire Target",
+            "expression": "LOOKUPVALUE ( KPI_Targets[Target], KPI_Targets[KPI], \"Time to Hire (days)\" )",
+            "displayFolder": "L4 Targets and Status",
+            "lineageTag": "60f9b7d3-47ca-422f-be89-52861523feb1",
+            "formatString": "0"
+          },
+          {
+            "name": "Offer Acceptance Target",
+            "expression": "LOOKUPVALUE ( KPI_Targets[Target], KPI_Targets[KPI], \"Offer Acceptance Rate\" )",
+            "displayFolder": "L4 Targets and Status",
+            "lineageTag": "227af4ae-9456-4936-8e86-48e6c22a4d52",
+            "formatString": "0%"
+          },
+          {
+            "name": "Absenteeism Target",
+            "expression": "LOOKUPVALUE ( KPI_Targets[Target], KPI_Targets[KPI], \"Absenteeism Rate\" )",
+            "displayFolder": "L4 Targets and Status",
+            "lineageTag": "ee36977f-8fe6-4f1a-9c22-e38acb0deba9",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Training Hours Target",
+            "expression": "LOOKUPVALUE ( KPI_Targets[Target], KPI_Targets[KPI], \"Training Hours per Employee\" )",
+            "displayFolder": "L4 Targets and Status",
+            "lineageTag": "1952d53e-d902-4915-a819-9a0b881c2a00",
+            "formatString": "0"
+          },
+          {
+            "name": "Female Representation Target",
+            "expression": "LOOKUPVALUE ( KPI_Targets[Target], KPI_Targets[KPI], \"Female Representation\" )",
+            "displayFolder": "L4 Targets and Status",
+            "lineageTag": "7f1019d8-d46a-47e5-a0ac-c4dab3406042",
+            "formatString": "0%"
+          },
+          {
+            "name": "Attrition vs Target (pts)",
+            "expression": "( [Attrition Rate] - [Attrition Target] ) * 100",
+            "displayFolder": "L4 Targets and Status",
+            "lineageTag": "67cdc76a-12f1-4c44-bb6c-0a4810f11b98",
+            "formatString": "+0.0\" pts\";-0.0\" pts\";0.0\" pts\""
+          },
+          {
+            "name": "Time to Hire vs Target (Days)",
+            "expression": "[Average Time to Hire (Days)] - [Time to Hire Target]",
+            "displayFolder": "L4 Targets and Status",
+            "lineageTag": "ba96310e-d5b3-498e-8666-90f746ea3d43",
+            "formatString": "+0.0;-0.0;0.0"
+          },
+          {
+            "name": "Attrition Status",
+            "expression": "IF ( [Attrition Rate] <= [Attrition Target], \"On target\", \"Above target\" )",
+            "displayFolder": "L4 Targets and Status",
+            "lineageTag": "28647e5e-24c1-4e14-82a1-41be56f6a88f"
+          },
+          {
+            "name": "Attrition Colour",
+            "expression": "IF ( [Attrition Rate] <= [Attrition Target], \"#22C55E\", IF ( [Attrition Rate] <= [Attrition Target] * 1.2, \"#F59E0B\", \"#EF4444\" ) )",
+            "displayFolder": "L5 Formatting and Titles",
+            "lineageTag": "67c857cd-edd0-47cd-b58c-43fdd7f3e521"
+          },
+          {
+            "name": "Voluntary Attrition Colour",
+            "expression": "IF ( [Voluntary Attrition Rate] <= [Voluntary Attrition Target], \"#22C55E\", \"#EF4444\" )",
+            "displayFolder": "L5 Formatting and Titles",
+            "lineageTag": "babb82be-890c-49a0-a5ef-089e9d305f89"
+          },
+          {
+            "name": "Time to Hire Colour",
+            "expression": "IF ( [Average Time to Hire (Days)] <= [Time to Hire Target], \"#22C55E\", IF ( [Average Time to Hire (Days)] <= [Time to Hire Target] * 1.25, \"#F59E0B\", \"#EF4444\" ) )",
+            "displayFolder": "L5 Formatting and Titles",
+            "lineageTag": "334f4266-526d-4bad-bc2e-3ecfd631f835"
+          },
+          {
+            "name": "Offer Acceptance Colour",
+            "expression": "IF ( [Offer Acceptance Rate] >= [Offer Acceptance Target], \"#22C55E\", \"#F59E0B\" )",
+            "displayFolder": "L5 Formatting and Titles",
+            "lineageTag": "12ab6c3f-0382-42b1-961c-55a93ce4f04a"
+          },
+          {
+            "name": "Absenteeism Colour",
+            "expression": "IF ( [Absenteeism Rate] <= [Absenteeism Target], \"#22C55E\", \"#EF4444\" )",
+            "displayFolder": "L5 Formatting and Titles",
+            "lineageTag": "5c9391eb-9f05-42ba-b3a7-92253842a28c"
+          },
+          {
+            "name": "Female % Colour",
+            "expression": "IF ( [Female %] >= [Female Representation Target], \"#22C55E\", \"#F59E0B\" )",
+            "displayFolder": "L5 Formatting and Titles",
+            "lineageTag": "f038baeb-c671-4558-bf7b-7b3396db3c96"
+          },
+          {
+            "name": "Training Colour",
+            "expression": "IF ( [Average Training Hours] >= [Training Hours Target], \"#22C55E\", \"#F59E0B\" )",
+            "displayFolder": "L5 Formatting and Titles",
+            "lineageTag": "01bf2d9d-2349-437b-aa3c-a3112b5dc3b3"
+          },
+          {
+            "name": "Compa-Ratio Colour",
+            "expression": "SWITCH ( TRUE (), [Compa-Ratio] < 0.95, \"#EF4444\", [Compa-Ratio] > 1.05, \"#F59E0B\", \"#22C55E\" )",
+            "displayFolder": "L5 Formatting and Titles",
+            "lineageTag": "6259eaf0-3042-4b9d-b46a-3f60d6040346"
+          },
+          {
+            "name": "Budget Colour",
+            "expression": "SWITCH ( TRUE (), [Headcount vs Budget %] > 1.0, \"#F59E0B\", [Headcount vs Budget %] < 0.9, \"#EF4444\", \"#22C55E\" )",
+            "displayFolder": "L5 Formatting and Titles",
+            "lineageTag": "502a8d9a-2e38-456e-b198-e8661a5f7844"
+          },
+          {
+            "name": "Rating Colour",
+            "expression": "SWITCH ( SELECTEDVALUE ( Performance[Rating] ), 1, \"#EF4444\", 2, \"#F59E0B\", 3, \"#22D3EE\", 4, \"#22C55E\", 5, \"#3B82F6\" )",
+            "displayFolder": "L5 Formatting and Titles",
+            "lineageTag": "b5cd62e9-5828-4843-af26-3265f929d0a6"
+          },
+          {
+            "name": "Net Change Colour",
+            "expression": "IF ( [Net Headcount Change] < 0, \"#EF4444\", \"#22C55E\" )",
+            "displayFolder": "L5 Formatting and Titles",
+            "lineageTag": "6149d493-3820-4453-a3be-6d5405cf364f"
+          },
+          {
+            "name": "Period Label",
+            "expression": "FORMAT ( [Period Start Date], \"mmm yyyy\" ) & \" - \" & FORMAT ( [Period End Date], \"mmm yyyy\" )",
+            "displayFolder": "L5 Formatting and Titles",
+            "lineageTag": "763c68c2-938b-44b0-96f3-bd643e10961c"
+          },
+          {
+            "name": "Page Subtitle",
+            "expression": "\"Fictional company and data  |  Selected period: \" & [Period Label]",
+            "displayFolder": "L5 Formatting and Titles",
+            "lineageTag": "9788ba8d-68e8-40fb-9960-53668af877fe"
+          },
+          {
+            "name": "Greeting",
+            "expression": "VAR _h = HOUR ( NOW () )\nVAR _g = SWITCH ( TRUE (), _h < 12, \"Good morning\", _h < 17, \"Good afternoon\", \"Good evening\" )\nRETURN _g & \"! Welcome to the PearlMove People Analytics Dashboard\"",
+            "displayFolder": "L5 Formatting and Titles",
+            "lineageTag": "e519f74c-70f8-4f17-afc2-af78fc339684"
+          },
+          {
+            "name": "Today Label",
+            "expression": "FORMAT ( TODAY (), \"dddd, d mmmm yyyy\" )",
+            "displayFolder": "L5 Formatting and Titles",
+            "lineageTag": "43de5100-6d5d-4f37-abf4-ec81b1b5f87f"
+          },
+          {
+            "name": "Department Title",
+            "expression": "\"Department profile: \" & SELECTEDVALUE ( Dim_Department[Department], \"select a department\" ) & \"  (\" & SELECTEDVALUE ( Dim_Department[Division], \"\" ) & \")\"",
+            "displayFolder": "L5 Formatting and Titles",
+            "lineageTag": "cfaf272f-ecec-40be-abc2-7ffd330ebaa4"
+          },
+          {
+            "name": "Title Headcount Trend",
+            "expression": "\"Headcount at month end with monthly hires and leavers, \" & [Period Label]",
+            "displayFolder": "L5 Formatting and Titles",
+            "lineageTag": "f62334da-721e-4ef8-b536-9c4c88218f5c"
+          },
+          {
+            "name": "Title Attrition Trend",
+            "expression": "\"Rolling 12-month attrition rate vs target, \" & [Period Label]",
+            "displayFolder": "L5 Formatting and Titles",
+            "lineageTag": "056d6b0d-f341-47cb-ae97-24342869fbc2"
+          },
+          {
+            "name": "Selected Month Label",
+            "expression": "FORMAT ( MAX ( Dim_Date[Date] ), \"mmmm yyyy\" )",
+            "displayFolder": "L5 Formatting and Titles",
+            "lineageTag": "1fd9d806-8542-4bbb-b57e-ed82e64a876b"
+          },
+          {
+            "name": "Female % PY",
+            "expression": "CALCULATE ( [Female %], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "6bcb0883-2494-42f7-bce1-da6f1ac6b2ce",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Average Tenure (Years) PY",
+            "expression": "CALCULATE ( [Average Tenure (Years)], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "39a04124-4968-404e-95d9-6a9cb6666d6b",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Voluntary Attrition Rate PY",
+            "expression": "CALCULATE ( [Voluntary Attrition Rate], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "5ed8536f-77f4-45af-876a-1af12a4bf5b3",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Regrettable Leaver % PY",
+            "expression": "CALCULATE ( [Regrettable Leaver %], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "dd18be2c-8fdf-4d88-9e3c-255da9f5b5b5",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Average Tenure at Exit (Years) PY",
+            "expression": "CALCULATE ( [Average Tenure at Exit (Years)], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "29c09656-99c3-403f-8ab4-d54002bc925a",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Requisitions Filled PY",
+            "expression": "CALCULATE ( [Requisitions Filled], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "b23b4de2-7cd5-45b4-bda1-dbe5de034aa3",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Offer Acceptance Rate PY",
+            "expression": "CALCULATE ( [Offer Acceptance Rate], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "1f3a0b0b-1328-400f-ab64-f5e8e7a67dfb",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Cost per Hire (LKR) PY",
+            "expression": "CALCULATE ( [Cost per Hire (LKR)], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "ac02392c-2f9f-478b-90de-cf758225a4da",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Compa-Ratio PY",
+            "expression": "CALCULATE ( [Compa-Ratio], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "92349dd5-c90c-4bc1-9d49-13619e1450d0",
+            "formatString": "0.00"
+          },
+          {
+            "name": "High Performer % PY",
+            "expression": "CALCULATE ( [High Performer %], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "1c306363-aafa-4284-b78f-f2fa2410704d",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Average Training Hours PY",
+            "expression": "CALCULATE ( [Average Training Hours], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )",
+            "displayFolder": "L3 Time Intelligence",
+            "lineageTag": "1836724f-41f6-4a5e-95ae-950d83002399",
+            "formatString": "0.0"
+          },
+          {
+            "name": "One Year Selected",
+            "expression": "[Months in Period] <= 12 && NOT ISBLANK ( [Active Headcount PY] )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "18f72fba-2b5a-41ba-b299-c12455a7fa63"
+          },
+          {
+            "name": "Headcount Growth %",
+            "expression": "DIVIDE ( [Active Headcount] - [Opening Headcount], [Opening Headcount] )",
+            "displayFolder": "L2 KPI Measures",
+            "lineageTag": "62be7b02-1333-4f74-aba6-0d4f47738517",
+            "formatString": "+0.0%;-0.0%;0.0%"
+          },
+          {
+            "name": "Card Headcount",
+            "expression": "VAR _c = DIVIDE ( [Active Headcount] - [Active Headcount PY], [Active Headcount PY] )\nRETURN\n    IF ( NOT [One Year Selected], \"Pick a year to compare\" & \"  |  \" & \"Budget \" & FORMAT ( [Budget Headcount], \"#,0\" ),\n         IF ( _c >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( _c ), \"0.0%\" ) & \" vs LY\" & \"  |  \" & \"Budget \" & FORMAT ( [Budget Headcount], \"#,0\" ) )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "4a7d91d3-196a-4195-b22d-6359e65df4b2"
+          },
+          {
+            "name": "Card Headcount Colour",
+            "expression": "VAR _c = DIVIDE ( [Active Headcount] - [Active Headcount PY], [Active Headcount PY] )\nRETURN \"#AEB4D6\"",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "0e90b5dc-bb7e-4a16-b1e5-34118b17d747"
+          },
+          {
+            "name": "Card Hires",
+            "expression": "VAR _c = DIVIDE ( [New Hires] - [New Hires PY], [New Hires PY] )\nRETURN\n    IF ( NOT [One Year Selected], \"Pick a year to compare\",\n         IF ( _c >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( _c ), \"0.0%\" ) & \" vs LY\" )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "49d2d173-5b13-4e92-b8d8-221e2ca2732b"
+          },
+          {
+            "name": "Card Hires Colour",
+            "expression": "VAR _c = DIVIDE ( [New Hires] - [New Hires PY], [New Hires PY] )\nRETURN \"#AEB4D6\"",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "9744f937-e611-4138-b357-a823ae22ce51"
+          },
+          {
+            "name": "Card Female",
+            "expression": "VAR _c = ( [Female %] - [Female % PY] ) * 100\nRETURN\n    IF ( NOT [One Year Selected], \"Pick a year to compare\" & \"  |  Target 35%\",\n         IF ( _c >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( _c ), \"0.0\" ) & \" pts\" & \" vs LY\" & \"  |  Target 35%\" )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "4c5e81b5-4a9e-4fbf-b512-a469afd2c4bc"
+          },
+          {
+            "name": "Card Female Colour",
+            "expression": "VAR _c = ( [Female %] - [Female % PY] ) * 100\nRETURN IF ( NOT [One Year Selected], \"#AEB4D6\", IF ( _c >= 0, \"#4ADE80\", \"#FF6B7A\" ) )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "d873bc92-96a5-4382-96d7-750e98cce824"
+          },
+          {
+            "name": "Card Tenure",
+            "expression": "VAR _c = [Average Tenure (Years)] - [Average Tenure (Years) PY]\nRETURN\n    IF ( NOT [One Year Selected], \"Pick a year to compare\",\n         IF ( _c >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( _c ), \"0.0\" ) & \" vs LY\" )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "a41c4130-5677-4ed1-9fd9-9e261d817124"
+          },
+          {
+            "name": "Card Tenure Colour",
+            "expression": "VAR _c = [Average Tenure (Years)] - [Average Tenure (Years) PY]\nRETURN IF ( NOT [One Year Selected], \"#AEB4D6\", IF ( _c >= 0, \"#4ADE80\", \"#FF6B7A\" ) )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "b00c2894-ed8e-400b-82cd-c9b580f87e1e"
+          },
+          {
+            "name": "Card Attrition",
+            "expression": "VAR _c = ( [Attrition Rate] - [Attrition Rate PY] ) * 100\nRETURN\n    IF ( NOT [One Year Selected], \"Pick a year to compare\" & \"  |  Target 15%\",\n         IF ( _c >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( _c ), \"0.0\" ) & \" pts\" & \" vs LY\" & \"  |  Target 15%\" )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "50a415a5-abb3-4aca-b948-87e7dc5d896f"
+          },
+          {
+            "name": "Card Attrition Colour",
+            "expression": "VAR _c = ( [Attrition Rate] - [Attrition Rate PY] ) * 100\nRETURN IF ( NOT [One Year Selected], \"#AEB4D6\", IF ( _c <= 0, \"#4ADE80\", \"#FF6B7A\" ) )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "a5e02540-0533-4883-b99a-9051df3e21f1"
+          },
+          {
+            "name": "Card Voluntary",
+            "expression": "VAR _c = ( [Voluntary Attrition Rate] - [Voluntary Attrition Rate PY] ) * 100\nRETURN\n    IF ( NOT [One Year Selected], \"Pick a year to compare\" & \"  |  Target 12%\",\n         IF ( _c >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( _c ), \"0.0\" ) & \" pts\" & \" vs LY\" & \"  |  Target 12%\" )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "c97e0dfe-1ae2-4581-8b2b-6c20c98f5fbe"
+          },
+          {
+            "name": "Card Voluntary Colour",
+            "expression": "VAR _c = ( [Voluntary Attrition Rate] - [Voluntary Attrition Rate PY] ) * 100\nRETURN IF ( NOT [One Year Selected], \"#AEB4D6\", IF ( _c <= 0, \"#4ADE80\", \"#FF6B7A\" ) )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "a2ef7193-2073-46a1-9339-cd6dafb6ed5c"
+          },
+          {
+            "name": "Card Leavers",
+            "expression": "VAR _c = DIVIDE ( [Leavers] - [Leavers PY], [Leavers PY] )\nRETURN\n    IF ( NOT [One Year Selected], \"Pick a year to compare\",\n         IF ( _c >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( _c ), \"0.0%\" ) & \" vs LY\" )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "9c42ed6f-efcf-44df-9e23-39bd7761413e"
+          },
+          {
+            "name": "Card Leavers Colour",
+            "expression": "VAR _c = DIVIDE ( [Leavers] - [Leavers PY], [Leavers PY] )\nRETURN IF ( NOT [One Year Selected], \"#AEB4D6\", IF ( _c <= 0, \"#4ADE80\", \"#FF6B7A\" ) )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "8b9896ee-8bab-4873-9fe0-4112ff97d607"
+          },
+          {
+            "name": "Card Regrettable",
+            "expression": "VAR _c = ( [Regrettable Leaver %] - [Regrettable Leaver % PY] ) * 100\nRETURN\n    IF ( NOT [One Year Selected], \"Pick a year to compare\",\n         IF ( _c >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( _c ), \"0.0\" ) & \" pts\" & \" vs LY\" )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "b84ae993-7afe-4fe9-9e91-18d2e4394c64"
+          },
+          {
+            "name": "Card Regrettable Colour",
+            "expression": "VAR _c = ( [Regrettable Leaver %] - [Regrettable Leaver % PY] ) * 100\nRETURN IF ( NOT [One Year Selected], \"#AEB4D6\", IF ( _c <= 0, \"#4ADE80\", \"#FF6B7A\" ) )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "f13ddd10-f1c4-4f66-a512-610eb4660f7b"
+          },
+          {
+            "name": "Card Exit Tenure",
+            "expression": "VAR _c = [Average Tenure at Exit (Years)] - [Average Tenure at Exit (Years) PY]\nRETURN\n    IF ( NOT [One Year Selected], \"Pick a year to compare\",\n         IF ( _c >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( _c ), \"0.0\" ) & \" vs LY\" )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "a302b96e-56c2-473c-bb32-1d9cb7b9b757"
+          },
+          {
+            "name": "Card Exit Tenure Colour",
+            "expression": "VAR _c = [Average Tenure at Exit (Years)] - [Average Tenure at Exit (Years) PY]\nRETURN IF ( NOT [One Year Selected], \"#AEB4D6\", IF ( _c >= 0, \"#4ADE80\", \"#FF6B7A\" ) )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "733c3993-5165-40db-ab58-147c0b07277b"
+          },
+          {
+            "name": "Card Filled",
+            "expression": "VAR _c = DIVIDE ( [Requisitions Filled] - [Requisitions Filled PY], [Requisitions Filled PY] )\nRETURN\n    IF ( NOT [One Year Selected], \"Pick a year to compare\",\n         IF ( _c >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( _c ), \"0.0%\" ) & \" vs LY\" )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "648f3880-8b03-4e01-b940-531ea1c8e01e"
+          },
+          {
+            "name": "Card Filled Colour",
+            "expression": "VAR _c = DIVIDE ( [Requisitions Filled] - [Requisitions Filled PY], [Requisitions Filled PY] )\nRETURN \"#AEB4D6\"",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "909a830e-7554-4d39-9952-9983409a09e4"
+          },
+          {
+            "name": "Card Time to Hire",
+            "expression": "VAR _c = [Average Time to Hire (Days)] - [Average Time to Hire (Days) PY]\nRETURN\n    IF ( NOT [One Year Selected], \"Pick a year to compare\" & \"  |  Target 30d\",\n         IF ( _c >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( _c ), \"0.0\" ) & \" vs LY\" & \"  |  Target 30d\" )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "c24899bb-d5ec-462d-981b-b935c32bd76a"
+          },
+          {
+            "name": "Card Time to Hire Colour",
+            "expression": "VAR _c = [Average Time to Hire (Days)] - [Average Time to Hire (Days) PY]\nRETURN IF ( NOT [One Year Selected], \"#AEB4D6\", IF ( _c <= 0, \"#4ADE80\", \"#FF6B7A\" ) )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "f021e16f-923c-44cd-b168-e6f79d8e5946"
+          },
+          {
+            "name": "Card Offer",
+            "expression": "VAR _c = ( [Offer Acceptance Rate] - [Offer Acceptance Rate PY] ) * 100\nRETURN\n    IF ( NOT [One Year Selected], \"Pick a year to compare\" & \"  |  Target 85%\",\n         IF ( _c >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( _c ), \"0.0\" ) & \" pts\" & \" vs LY\" & \"  |  Target 85%\" )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "5a4dede2-c093-490a-a8be-f351a3b3922d"
+          },
+          {
+            "name": "Card Offer Colour",
+            "expression": "VAR _c = ( [Offer Acceptance Rate] - [Offer Acceptance Rate PY] ) * 100\nRETURN IF ( NOT [One Year Selected], \"#AEB4D6\", IF ( _c >= 0, \"#4ADE80\", \"#FF6B7A\" ) )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "e441c868-747a-4e71-b7f9-4592a6606e13"
+          },
+          {
+            "name": "Card Cost",
+            "expression": "VAR _c = DIVIDE ( [Cost per Hire (LKR)] - [Cost per Hire (LKR) PY], [Cost per Hire (LKR) PY] )\nRETURN\n    IF ( NOT [One Year Selected], \"Pick a year to compare\",\n         IF ( _c >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( _c ), \"0.0%\" ) & \" vs LY\" )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "8902b553-e703-4b15-adfc-92beb50ee6c6"
+          },
+          {
+            "name": "Card Cost Colour",
+            "expression": "VAR _c = DIVIDE ( [Cost per Hire (LKR)] - [Cost per Hire (LKR) PY], [Cost per Hire (LKR) PY] )\nRETURN IF ( NOT [One Year Selected], \"#AEB4D6\", IF ( _c <= 0, \"#4ADE80\", \"#FF6B7A\" ) )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "52bfd457-368c-406a-b02c-8d023a8b5ec4"
+          },
+          {
+            "name": "Card Salary",
+            "expression": "VAR _c = DIVIDE ( [Average Monthly Salary (LKR)] - [Average Monthly Salary (LKR) PY], [Average Monthly Salary (LKR) PY] )\nRETURN\n    IF ( NOT [One Year Selected], \"Pick a year to compare\",\n         IF ( _c >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( _c ), \"0.0%\" ) & \" vs LY\" )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "5106e4ed-5a32-4bac-a5ef-4d15ef6e74a8"
+          },
+          {
+            "name": "Card Salary Colour",
+            "expression": "VAR _c = DIVIDE ( [Average Monthly Salary (LKR)] - [Average Monthly Salary (LKR) PY], [Average Monthly Salary (LKR) PY] )\nRETURN \"#AEB4D6\"",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "6e1ea1e3-b0f1-427d-bfad-74c26d196d34"
+          },
+          {
+            "name": "Card Compa",
+            "expression": "VAR _c = [Compa-Ratio] - [Compa-Ratio PY]\nRETURN\n    IF ( NOT [One Year Selected], \"Pick a year to compare\" & \"  |  Target 0.95-1.05\",\n         IF ( _c >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( _c ), \"0.0\" ) & \" vs LY\" & \"  |  Target 0.95-1.05\" )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "920672a3-9ec8-4fea-8b21-40279a00d252"
+          },
+          {
+            "name": "Card Compa Colour",
+            "expression": "VAR _c = [Compa-Ratio] - [Compa-Ratio PY]\nRETURN \"#AEB4D6\"",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "4c4e2381-9635-419f-aa38-f22dc7ada5c9"
+          },
+          {
+            "name": "Card High Perf",
+            "expression": "VAR _c = ( [High Performer %] - [High Performer % PY] ) * 100\nRETURN\n    IF ( NOT [One Year Selected], \"Pick a year to compare\",\n         IF ( _c >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( _c ), \"0.0\" ) & \" pts\" & \" vs LY\" )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "4d135c53-5189-4f6e-a086-5abe4580c8bb"
+          },
+          {
+            "name": "Card High Perf Colour",
+            "expression": "VAR _c = ( [High Performer %] - [High Performer % PY] ) * 100\nRETURN IF ( NOT [One Year Selected], \"#AEB4D6\", IF ( _c >= 0, \"#4ADE80\", \"#FF6B7A\" ) )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "71883ff0-6523-48fa-bffd-2575ce8bac76"
+          },
+          {
+            "name": "Card Absence",
+            "expression": "VAR _c = ( [Absenteeism Rate] - [Absenteeism Rate PY] ) * 100\nRETURN\n    IF ( NOT [One Year Selected], \"Pick a year to compare\" & \"  |  Target 4%\",\n         IF ( _c >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( _c ), \"0.0\" ) & \" pts\" & \" vs LY\" & \"  |  Target 4%\" )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "7c38073a-1acf-4b85-8d71-f40da8d95e34"
+          },
+          {
+            "name": "Card Absence Colour",
+            "expression": "VAR _c = ( [Absenteeism Rate] - [Absenteeism Rate PY] ) * 100\nRETURN IF ( NOT [One Year Selected], \"#AEB4D6\", IF ( _c <= 0, \"#4ADE80\", \"#FF6B7A\" ) )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "1dd8f861-7b54-499d-a4b0-8f300cc70842"
+          },
+          {
+            "name": "Card Training",
+            "expression": "VAR _c = [Average Training Hours] - [Average Training Hours PY]\nRETURN\n    IF ( NOT [One Year Selected], \"Pick a year to compare\" & \"  |  Target 24h\",\n         IF ( _c >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( _c ), \"0.0\" ) & \" vs LY\" & \"  |  Target 24h\" )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "be7fb2c3-6e22-4eaf-a833-4b6ec56ca4c5"
+          },
+          {
+            "name": "Card Training Colour",
+            "expression": "VAR _c = [Average Training Hours] - [Average Training Hours PY]\nRETURN IF ( NOT [One Year Selected], \"#AEB4D6\", IF ( _c >= 0, \"#4ADE80\", \"#FF6B7A\" ) )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "76bad2f0-a8e9-4e31-a98c-806ce3900dba"
+          },
+          {
+            "name": "Card Open Reqs",
+            "expression": "\"Open at \" & FORMAT ( [Period End Date], \"d mmm yyyy\" )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "88292926-aaf2-430e-9686-1e291a5ca8a5"
+          },
+          {
+            "name": "Card Open Reqs Colour",
+            "expression": "\"#AEB4D6\"",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "f6c3f1a4-bc87-499f-a72e-059ebf4c4a50"
+          },
+          {
+            "name": "Rank Growth High",
+            "expression": "IF ( HASONEVALUE ( Dim_Department[Department] ) && NOT ISBLANK ( [Headcount Growth %] ),\n     RANKX ( FILTER ( ALLSELECTED ( Dim_Department[Department] ), NOT ISBLANK ( [Headcount Growth %] ) ), [Headcount Growth %], , DESC, DENSE ) )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "c8ce32bc-b691-416a-9139-ce731b9bbdae",
+            "formatString": "0"
+          },
+          {
+            "name": "Rank Growth Low",
+            "expression": "IF ( HASONEVALUE ( Dim_Department[Department] ) && NOT ISBLANK ( [Headcount Growth %] ),\n     RANKX ( FILTER ( ALLSELECTED ( Dim_Department[Department] ), NOT ISBLANK ( [Headcount Growth %] ) ), [Headcount Growth %], , ASC, DENSE ) )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "1f12fe1a-d921-4c66-ae44-1868ab32fcde",
+            "formatString": "0"
+          },
+          {
+            "name": "Top 3 Growth",
+            "expression": "VAR _r = [Rank Growth High] RETURN IF ( NOT ISBLANK ( _r ) && _r <= 3, [Headcount Growth %] )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "35a64df0-f70e-41af-adaf-a4b524b98104",
+            "formatString": "+0.0%;-0.0%;0.0%"
+          },
+          {
+            "name": "Bottom 3 Growth",
+            "expression": "VAR _r = [Rank Growth Low] RETURN IF ( NOT ISBLANK ( _r ) && _r <= 3, [Headcount Growth %] )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "95ff2156-2836-48c3-8f76-c9e8c6aa5930",
+            "formatString": "+0.0%;-0.0%;0.0%"
+          },
+          {
+            "name": "Rank Attrition High",
+            "expression": "IF ( HASONEVALUE ( Dim_Department[Department] ) && NOT ISBLANK ( [Attrition Rate] ),\n     RANKX ( FILTER ( ALLSELECTED ( Dim_Department[Department] ), NOT ISBLANK ( [Attrition Rate] ) ), [Attrition Rate], , DESC, DENSE ) )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "72c54b86-8b7e-45b8-ba16-9e300aee7280",
+            "formatString": "0"
+          },
+          {
+            "name": "Rank Attrition Low",
+            "expression": "IF ( HASONEVALUE ( Dim_Department[Department] ) && NOT ISBLANK ( [Attrition Rate] ),\n     RANKX ( FILTER ( ALLSELECTED ( Dim_Department[Department] ), NOT ISBLANK ( [Attrition Rate] ) ), [Attrition Rate], , ASC, DENSE ) )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "df49ad14-235e-4488-9c56-fca4d5687bae",
+            "formatString": "0"
+          },
+          {
+            "name": "Top 3 Attrition",
+            "expression": "VAR _r = [Rank Attrition High] RETURN IF ( NOT ISBLANK ( _r ) && _r <= 3, [Attrition Rate] )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "0bfc69a3-1966-4995-9e89-b79aff7f6d58",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Bottom 3 Attrition",
+            "expression": "VAR _r = [Rank Attrition Low] RETURN IF ( NOT ISBLANK ( _r ) && _r <= 3, [Attrition Rate] )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "f637e504-c0ef-4ea0-8952-1724856fb378",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Rank Time to Hire High",
+            "expression": "IF ( HASONEVALUE ( Dim_Department[Department] ) && NOT ISBLANK ( [Average Time to Hire (Days)] ),\n     RANKX ( FILTER ( ALLSELECTED ( Dim_Department[Department] ), NOT ISBLANK ( [Average Time to Hire (Days)] ) ), [Average Time to Hire (Days)], , DESC, DENSE ) )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "6e58ee9f-f679-4e73-9a8c-27f172691b6f",
+            "formatString": "0"
+          },
+          {
+            "name": "Rank Time to Hire Low",
+            "expression": "IF ( HASONEVALUE ( Dim_Department[Department] ) && NOT ISBLANK ( [Average Time to Hire (Days)] ),\n     RANKX ( FILTER ( ALLSELECTED ( Dim_Department[Department] ), NOT ISBLANK ( [Average Time to Hire (Days)] ) ), [Average Time to Hire (Days)], , ASC, DENSE ) )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "9563a5b2-94e8-42c1-ba8a-42db6b2db9b7",
+            "formatString": "0"
+          },
+          {
+            "name": "Top 3 Time to Hire",
+            "expression": "VAR _r = [Rank Time to Hire High] RETURN IF ( NOT ISBLANK ( _r ) && _r <= 3, [Average Time to Hire (Days)] )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "9fdc9001-232b-46c9-82b1-274e8f675b5f",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Bottom 3 Time to Hire",
+            "expression": "VAR _r = [Rank Time to Hire Low] RETURN IF ( NOT ISBLANK ( _r ) && _r <= 3, [Average Time to Hire (Days)] )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "0709835a-8c60-47ce-8096-64f4d27e03a1",
+            "formatString": "0.0"
+          },
+          {
+            "name": "Rank Compa High",
+            "expression": "IF ( HASONEVALUE ( Dim_Department[Department] ) && NOT ISBLANK ( [Compa-Ratio] ),\n     RANKX ( FILTER ( ALLSELECTED ( Dim_Department[Department] ), NOT ISBLANK ( [Compa-Ratio] ) ), [Compa-Ratio], , DESC, DENSE ) )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "604d4aac-6706-4c54-8e4e-f48e31423220",
+            "formatString": "0"
+          },
+          {
+            "name": "Rank Compa Low",
+            "expression": "IF ( HASONEVALUE ( Dim_Department[Department] ) && NOT ISBLANK ( [Compa-Ratio] ),\n     RANKX ( FILTER ( ALLSELECTED ( Dim_Department[Department] ), NOT ISBLANK ( [Compa-Ratio] ) ), [Compa-Ratio], , ASC, DENSE ) )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "1aa61f0d-9477-4261-a009-b939852f43b7",
+            "formatString": "0"
+          },
+          {
+            "name": "Top 3 Compa",
+            "expression": "VAR _r = [Rank Compa High] RETURN IF ( NOT ISBLANK ( _r ) && _r <= 3, [Compa-Ratio] )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "d66e3333-cdbe-41a3-9a25-7672c07e0c0b",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Bottom 3 Compa",
+            "expression": "VAR _r = [Rank Compa Low] RETURN IF ( NOT ISBLANK ( _r ) && _r <= 3, [Compa-Ratio] )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "b1135808-af5a-4752-bee4-4e2ad65d8581",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Selected Year Label",
+            "expression": "IF ( [Months in Period] <= 12, FORMAT ( [Period End Date], \"yyyy\" ), [Period Label] )",
+            "displayFolder": "L5 Formatting and Titles",
+            "lineageTag": "c8d8ecd8-b1be-4b19-bafd-3e6e335b5a9e"
+          },
+          {
+            "name": "Card Growth",
+            "expression": "\"From \" & FORMAT ( [Opening Headcount], \"#,0\" ) & \" to \" & FORMAT ( [Active Headcount], \"#,0\" )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "54e6ac4d-d494-416b-ad7d-784d1688a154"
+          },
+          {
+            "name": "Home Headcount",
+            "expression": "VAR _c = DIVIDE ( CALCULATE ( [Active Headcount], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2025 ) - CALCULATE ( [Active Headcount], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2024 ), CALCULATE ( [Active Headcount], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2024 ) )\nRETURN IF ( _c >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( _c ), \"0.0%\" ) & \" vs 2024\"",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "6d692f53-2d89-4129-a416-bb02b2ef3285"
+          },
+          {
+            "name": "Home Attrition",
+            "expression": "VAR _c = ( CALCULATE ( [Attrition Rate], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2025 ) - CALCULATE ( [Attrition Rate], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2024 ) ) * 100\nRETURN IF ( _c >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( _c ), \"0.0\" ) & \" pts\" & \" vs 2024\"",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "8623b218-1c14-47d1-9a0b-203ec8e9a367"
+          },
+          {
+            "name": "Home Hires",
+            "expression": "VAR _c = DIVIDE ( CALCULATE ( [New Hires], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2025 ) - CALCULATE ( [New Hires], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2024 ), CALCULATE ( [New Hires], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2024 ) )\nRETURN IF ( _c >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( _c ), \"0.0%\" ) & \" vs 2024\"",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "eab127e1-f690-4a57-bd5b-0087611c7d4a"
+          },
+          {
+            "name": "Home Time to Hire",
+            "expression": "VAR _c = CALCULATE ( [Average Time to Hire (Days)], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2025 ) - CALCULATE ( [Average Time to Hire (Days)], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2024 )\nRETURN IF ( _c >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( _c ), \"0.0\" ) & \" days\" & \" vs 2024\"",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "fdd93bdf-0964-415e-90f3-8ef7de5181fa"
+          },
+          {
+            "name": "Home Absence",
+            "expression": "VAR _c = ( CALCULATE ( [Absenteeism Rate], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2025 ) - CALCULATE ( [Absenteeism Rate], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2024 ) ) * 100\nRETURN IF ( _c >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( _c ), \"0.0\" ) & \" pts\" & \" vs 2024\"",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "1aa93ec5-18ac-47fc-8a16-d4ec91a8f9cf"
+          },
+          {
+            "name": "Card Growth Colour",
+            "expression": "IF ( [Headcount Growth %] >= 0, \"#4ADE80\", \"#FF6B7A\" )",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "7eb7c0fb-6313-4b87-97d9-b3a0a537f19b"
+          },
+          {
+            "name": "Insight Workforce",
+            "expression": "VAR _h = CALCULATE ( [Active Headcount], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2025 )\nVAR _p = CALCULATE ( [Active Headcount], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2024 )\nRETURN \"Headcount reached \" & FORMAT ( _h, \"#,0\" ) & \" in Dec 2025, \" & FORMAT ( DIVIDE ( _h - _p, _p ), \"+0.0%;-0.0%\" ) & \" on Dec 2024.\"",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "48ce132e-8d1a-4960-8797-78bc555b9b4f"
+          },
+          {
+            "name": "Insight Attrition",
+            "expression": "VAR _a = CALCULATE ( [Attrition Rate], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2025 )\nVAR _f = CALCULATE ( [Attrition Rate], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2022 )\nRETURN \"Attrition was \" & FORMAT ( _a, \"0.0%\" ) & \" in 2025 (target 15%), \" & IF ( _a < _f, \"down\", \"up\" ) & \" from \" & FORMAT ( _f, \"0.0%\" ) & \" in 2022.\"",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "53490704-aba0-4c48-917b-b6adb26b59a2"
+          },
+          {
+            "name": "Insight Recruitment",
+            "expression": "FORMAT ( CALCULATE ( [New Hires], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2025 ), \"#,0\" ) & \" people joined in 2025. Roles took \" & FORMAT ( CALCULATE ( [Average Time to Hire (Days)], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2025 ), \"0.0\" ) & \" days to fill (target 30).\"",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "dc9ce740-838e-43ab-b25f-952ce1f77929"
+          },
+          {
+            "name": "Insight Pay",
+            "expression": "FORMAT ( CALCULATE ( [High Performer %], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2025 ), \"0%\" ) & \" of 2025 reviews were rated 4 or 5. Absenteeism was \" & FORMAT ( CALCULATE ( [Absenteeism Rate], REMOVEFILTERS ( Dim_Date ), Dim_Date[Year] = 2025 ), \"0.0%\" ) & \" (target 4%).\"",
+            "displayFolder": "L6 Card Details and Rankings",
+            "lineageTag": "3da53c4a-e84b-44a3-bd61-f177224fcd23"
+          },
+          {
+            "name": "Gauge Max Attrition",
+            "expression": "[Attrition Target] * 2",
+            "displayFolder": "L7 Gauges",
+            "lineageTag": "362d93fc-9814-4032-a0b5-5007ab5ebb13",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Gauge Max Voluntary",
+            "expression": "[Voluntary Attrition Target] * 2",
+            "displayFolder": "L7 Gauges",
+            "lineageTag": "79d94087-80c7-4983-8960-281fa8482bbc",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Gauge Max Female",
+            "expression": "[Female Representation Target] * 2",
+            "displayFolder": "L7 Gauges",
+            "lineageTag": "fd2eecd7-8a1d-4dc9-8c09-f84040318bc4",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Gauge Max Headcount",
+            "expression": "[Budget Headcount] * 1.25",
+            "displayFolder": "L7 Gauges",
+            "lineageTag": "5a408110-7223-4568-b87b-59d06326aefc",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Gauge Max Time to Hire",
+            "expression": "[Time to Hire Target] * 2",
+            "displayFolder": "L7 Gauges",
+            "lineageTag": "a0c90b73-d9fd-42a2-b63b-b16670341ca5",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Gauge Max Offer",
+            "expression": "1",
+            "displayFolder": "L7 Gauges",
+            "lineageTag": "01a1fa80-c7b0-4640-8518-0c417e7fd61a",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Gauge Max Absence",
+            "expression": "[Absenteeism Target] * 2",
+            "displayFolder": "L7 Gauges",
+            "lineageTag": "64325615-56d3-4d8c-a85c-0cce155a2504",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Gauge Max Training",
+            "expression": "[Training Hours Target] * 2",
+            "displayFolder": "L7 Gauges",
+            "lineageTag": "0d437966-1b4a-4edb-a057-a900d45580c6",
+            "formatString": "#,0"
+          }
+        ]
+      },
+      {
+        "name": "Dim_Department",
+        "lineageTag": "d0567fdc-dcd0-4d88-b53d-ab16812b15ae",
+        "columns": [
+          {
+            "name": "Dept_ID",
+            "dataType": "string",
+            "sourceColumn": "Dept_ID",
+            "lineageTag": "494b03c8-faea-4802-9b03-caa143707f9e",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Department",
+            "dataType": "string",
+            "sourceColumn": "Department",
+            "lineageTag": "354b3d41-2519-44b4-b8de-00d7f4299a4b",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Division",
+            "dataType": "string",
+            "sourceColumn": "Division",
+            "lineageTag": "c22c7495-fc50-44fd-a170-02ebe41aef8c",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Job_Family",
+            "dataType": "string",
+            "sourceColumn": "Job_Family",
+            "lineageTag": "53aa4124-0c2c-445c-98cd-bbe0a062180c",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Budget_Headcount_2025",
+            "dataType": "int64",
+            "sourceColumn": "Budget_Headcount_2025",
+            "lineageTag": "a6d2e185-fdea-488a-ae99-caf89c27269c",
+            "summarizeBy": "sum",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "#,0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Dim_Department",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Source_Workbook{[Item=\"Departments\",Kind=\"Sheet\"]}[Data],",
+                "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    TrimmedText = Table.TransformColumns(PromotedHeaders, {{\"Dept_ID\", each if _ = null then null else Text.Trim(Text.Clean(_)), type text}, {\"Department\", each if _ = null then null else Text.Trim(Text.Clean(_)), type text}, {\"Division\", each if _ = null then null else Text.Trim(Text.Clean(_)), type text}, {\"Job_Family\", each if _ = null then null else Text.Trim(Text.Clean(_)), type text}}),",
+                "    ChangedTypes = Table.TransformColumnTypes(TrimmedText, {{\"Budget_Headcount_2025\", Int64.Type}}),",
+                "    RemovedBlankRows = Table.SelectRows(ChangedTypes, each [Dept_ID] <> null)",
+                "in",
+                "    RemovedBlankRows"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ],
+        "hierarchies": [
+          {
+            "name": "Organisation",
+            "lineageTag": "e8be79c3-df58-4911-995c-fbfa76ae3b50",
+            "levels": [
+              {
+                "name": "Division",
+                "ordinal": 0,
+                "column": "Division",
+                "lineageTag": "5b0fe23e-afd5-43a1-a7b1-8bb2eacc19d8"
+              },
+              {
+                "name": "Department",
+                "ordinal": 1,
+                "column": "Department",
+                "lineageTag": "cc41cb89-50b6-47a9-8707-53c04308f58b"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Dim_Location",
+        "lineageTag": "8263b15f-5d13-43ba-84b8-38c4805668eb",
+        "columns": [
+          {
+            "name": "Location_ID",
+            "dataType": "string",
+            "sourceColumn": "Location_ID",
+            "lineageTag": "2a3ea5e4-61e3-4711-b702-e72cb89b9d81",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Office",
+            "dataType": "string",
+            "sourceColumn": "Office",
+            "lineageTag": "053e064a-ac8d-48be-8adb-09a450a250b9",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "City",
+            "dataType": "string",
+            "sourceColumn": "City",
+            "lineageTag": "a0d8247f-bb66-4d8e-ba28-7c3d78550ada",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "dataCategory": "City"
+          },
+          {
+            "name": "Province",
+            "dataType": "string",
+            "sourceColumn": "Province",
+            "lineageTag": "b585639f-b5de-45ce-ae22-7f4bddc06378",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "dataCategory": "StateOrProvince"
+          },
+          {
+            "name": "Latitude",
+            "dataType": "double",
+            "sourceColumn": "Latitude",
+            "lineageTag": "54aeee10-8966-4444-8811-c5276fbe1da9",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "0.0000",
+            "dataCategory": "Latitude"
+          },
+          {
+            "name": "Longitude",
+            "dataType": "double",
+            "sourceColumn": "Longitude",
+            "lineageTag": "133f8656-9ddd-485a-9feb-c16701e0d69e",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "0.0000",
+            "dataCategory": "Longitude"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Dim_Location",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Source_Workbook{[Item=\"Locations\",Kind=\"Sheet\"]}[Data],",
+                "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    TrimmedText = Table.TransformColumns(PromotedHeaders, {{\"Location_ID\", each if _ = null then null else Text.Trim(Text.Clean(_)), type text}, {\"Office\", each if _ = null then null else Text.Trim(Text.Clean(_)), type text}, {\"City\", each if _ = null then null else Text.Trim(Text.Clean(_)), type text}, {\"Province\", each if _ = null then null else Text.Trim(Text.Clean(_)), type text}}),",
+                "    ChangedTypes = Table.TransformColumnTypes(TrimmedText, {{\"Latitude\", type number}, {\"Longitude\", type number}})",
+                "in",
+                "    ChangedTypes"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ],
+        "hierarchies": [
+          {
+            "name": "Location",
+            "lineageTag": "068b7d8f-a370-46eb-b7fc-098591c88409",
+            "levels": [
+              {
+                "name": "Province",
+                "ordinal": 0,
+                "column": "Province",
+                "lineageTag": "dfc05816-7a51-47ad-94af-9880a55136e2"
+              },
+              {
+                "name": "City",
+                "ordinal": 1,
+                "column": "City",
+                "lineageTag": "020f334a-453c-4805-965b-df2f4355c417"
+              },
+              {
+                "name": "Office",
+                "ordinal": 2,
+                "column": "Office",
+                "lineageTag": "48ec33f3-845e-407a-aa79-ef96fe967448"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Dim_Job_Level",
+        "lineageTag": "17c40892-b011-4125-8c25-c97ac0f86191",
+        "columns": [
+          {
+            "name": "Job_Level",
+            "dataType": "string",
+            "sourceColumn": "Job_Level",
+            "lineageTag": "19d14366-21f4-442b-93ff-e72ef168c678",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Level_Name",
+            "dataType": "string",
+            "sourceColumn": "Level_Name",
+            "lineageTag": "2899cf6f-c088-4d70-b0cf-3f52f414d73c",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "sortByColumn": "Level_Order"
+          },
+          {
+            "name": "Level_Order",
+            "dataType": "int64",
+            "sourceColumn": "Level_Order",
+            "lineageTag": "ad7f1381-f450-4f30-8125-e80a8da54846",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "0",
+            "isHidden": true
+          },
+          {
+            "name": "Level_Label",
+            "dataType": "string",
+            "sourceColumn": "Level_Label",
+            "lineageTag": "afdaeb02-1a26-4f80-bd45-1c0e29cbd164",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "sortByColumn": "Level_Order"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Dim_Job_Level",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Source_Workbook{[Item=\"Job_Levels\",Kind=\"Sheet\"]}[Data],",
+                "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{\"Job_Level\", type text}, {\"Level_Name\", type text}, {\"Level_Order\", Int64.Type}}),",
+                "    AddedLabel = Table.AddColumn(ChangedTypes, \"Level_Label\", each [Job_Level] & \" \" & [Level_Name], type text)",
+                "in",
+                "    AddedLabel"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "Dim_Date",
+        "lineageTag": "2969bbe8-9b1e-4cd2-8aea-9b7045a9a695",
+        "columns": [
+          {
+            "name": "Date",
+            "dataType": "dateTime",
+            "sourceColumn": "Date",
+            "lineageTag": "36e2a35e-046a-423f-a96b-acb1befd2740",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "dd mmm yyyy"
+          },
+          {
+            "name": "Year",
+            "dataType": "int64",
+            "sourceColumn": "Year",
+            "lineageTag": "30ce0c71-51b1-4184-b7ee-8104b010873b",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "0"
+          },
+          {
+            "name": "Quarter",
+            "dataType": "string",
+            "sourceColumn": "Quarter",
+            "lineageTag": "59fa16b5-ddcc-49e3-b573-97ac34bd99a4",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Month_No",
+            "dataType": "int64",
+            "sourceColumn": "Month_No",
+            "lineageTag": "1edde441-1c35-4905-81ee-3b3406acd0c3",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "0",
+            "isHidden": true
+          },
+          {
+            "name": "Month",
+            "dataType": "string",
+            "sourceColumn": "Month",
+            "lineageTag": "aff1eda4-5fab-4adf-ba6d-6275ea8f92ec",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "sortByColumn": "Month_No"
+          },
+          {
+            "name": "Month_Start",
+            "dataType": "dateTime",
+            "sourceColumn": "Month_Start",
+            "lineageTag": "494871dd-d697-4417-b2f1-77b4eb532efd",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "mmm yyyy"
+          },
+          {
+            "name": "Year_Month",
+            "dataType": "string",
+            "sourceColumn": "Year_Month",
+            "lineageTag": "29414588-13fb-4ec5-bfb5-1cb861002efa",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "sortByColumn": "Month_Start"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Dim_Date",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    StartDate = #date(2022, 1, 1),",
+                "    EndDate = #date(2025, 12, 31),",
+                "    DateList = List.Dates(StartDate, Duration.Days(EndDate - StartDate) + 1, #duration(1, 0, 0, 0)),",
+                "    DateTable = Table.FromList(DateList, Splitter.SplitByNothing(), {\"Date\"}),",
+                "    ChangedType = Table.TransformColumnTypes(DateTable, {{\"Date\", type date}}),",
+                "    AddedYear = Table.AddColumn(ChangedType, \"Year\", each Date.Year([Date]), Int64.Type),",
+                "    AddedQuarter = Table.AddColumn(AddedYear, \"Quarter\", each \"Q\" & Text.From(Date.QuarterOfYear([Date])), type text),",
+                "    AddedMonthNo = Table.AddColumn(AddedQuarter, \"Month_No\", each Date.Month([Date]), Int64.Type),",
+                "    AddedMonth = Table.AddColumn(AddedMonthNo, \"Month\", each Date.ToText([Date], \"MMM\", \"en-US\"), type text),",
+                "    AddedMonthStart = Table.AddColumn(AddedMonth, \"Month_Start\", each Date.StartOfMonth([Date]), type date),",
+                "    AddedYearMonth = Table.AddColumn(AddedMonthStart, \"Year_Month\", each Date.ToText([Date], \"MMM yyyy\", \"en-US\"), type text)",
+                "in",
+                "    AddedYearMonth"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ],
+        "hierarchies": [
+          {
+            "name": "Calendar",
+            "lineageTag": "870d3e92-fc6e-47e6-9624-4a69edc74d8f",
+            "levels": [
+              {
+                "name": "Year",
+                "ordinal": 0,
+                "column": "Year",
+                "lineageTag": "694856af-dc28-4954-b87c-892ace9acfe8"
+              },
+              {
+                "name": "Quarter",
+                "ordinal": 1,
+                "column": "Quarter",
+                "lineageTag": "0e2628a8-90df-4306-ad39-5f1dea6708f9"
+              },
+              {
+                "name": "Month",
+                "ordinal": 2,
+                "column": "Month",
+                "lineageTag": "97495c76-c335-4bc4-a308-10a08f28639a"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Employees",
+        "lineageTag": "336bb977-ed66-421d-a3cd-8d21039c7e69",
+        "columns": [
+          {
+            "name": "Employee_ID",
+            "dataType": "string",
+            "sourceColumn": "Employee_ID",
+            "lineageTag": "319bfd73-e32f-41a8-b6ea-ec2cb5c3c449",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Gender",
+            "dataType": "string",
+            "sourceColumn": "Gender",
+            "lineageTag": "f9652e70-7582-4a1d-b404-48130a814ff6",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Date_of_Birth",
+            "dataType": "dateTime",
+            "sourceColumn": "Date_of_Birth",
+            "lineageTag": "9ec35c86-4bd9-4b0f-aa54-3b7d93c9bce9",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "dd mmm yyyy"
+          },
+          {
+            "name": "Join_Date",
+            "dataType": "dateTime",
+            "sourceColumn": "Join_Date",
+            "lineageTag": "31653cd6-3970-4568-b9b4-b16ec6069f5a",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "dd mmm yyyy"
+          },
+          {
+            "name": "Exit_Date",
+            "dataType": "dateTime",
+            "sourceColumn": "Exit_Date",
+            "lineageTag": "ccbc1247-9087-4c1c-ad2d-7e984513296f",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "dd mmm yyyy"
+          },
+          {
+            "name": "Exit_Type",
+            "dataType": "string",
+            "sourceColumn": "Exit_Type",
+            "lineageTag": "a52c5f7d-4d57-4b44-8256-af5c70b3cfa1",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Exit_Reason",
+            "dataType": "string",
+            "sourceColumn": "Exit_Reason",
+            "lineageTag": "325298aa-ff2f-4541-aa89-3dcc7a13ee99",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Dept_ID",
+            "dataType": "string",
+            "sourceColumn": "Dept_ID",
+            "lineageTag": "8f70a606-dc9c-40e2-9ba3-edba885b5f8e",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Job_Level",
+            "dataType": "string",
+            "sourceColumn": "Job_Level",
+            "lineageTag": "12447376-2670-4b85-af99-790454e0763a",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Location_ID",
+            "dataType": "string",
+            "sourceColumn": "Location_ID",
+            "lineageTag": "b6d04a07-4019-4a4e-9ed0-22b9b7be7120",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Employment_Type",
+            "dataType": "string",
+            "sourceColumn": "Employment_Type",
+            "lineageTag": "884ee307-53cb-4c8e-94c0-8b9ea8bf60ac",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Education",
+            "dataType": "string",
+            "sourceColumn": "Education",
+            "lineageTag": "8eccefc7-074a-4b9c-ace5-882b02a96da4",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Monthly_Salary_LKR",
+            "dataType": "double",
+            "sourceColumn": "Monthly_Salary_LKR",
+            "lineageTag": "f4f1f13a-abf2-4d11-8ac5-1589ab2d2ac2",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "#,0"
+          },
+          {
+            "name": "Hire_Source",
+            "dataType": "string",
+            "sourceColumn": "Hire_Source",
+            "lineageTag": "a4a2d8b5-1eac-4262-9c06-95a880b9ffa6",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Salary_Mid_LKR",
+            "dataType": "double",
+            "sourceColumn": "Salary_Mid_LKR",
+            "lineageTag": "f91bee2b-826f-4b7e-8580-7d1c77651a7d",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "#,0"
+          },
+          {
+            "name": "Compa_Ratio",
+            "dataType": "double",
+            "sourceColumn": "Compa_Ratio",
+            "lineageTag": "942d083c-3ada-4897-b045-a22a153ecda1",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "0.00"
+          },
+          {
+            "name": "Last_Rating",
+            "dataType": "int64",
+            "sourceColumn": "Last_Rating",
+            "lineageTag": "eab2fab3-ac5d-4687-973f-16c5644d942e",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "0"
+          },
+          {
+            "name": "Is_Active",
+            "dataType": "boolean",
+            "sourceColumn": "Is_Active",
+            "lineageTag": "27d1ea63-d242-49ef-a959-a5b3696cbec0",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Is_Regrettable",
+            "dataType": "boolean",
+            "sourceColumn": "Is_Regrettable",
+            "lineageTag": "df1f024e-09b4-4817-8068-d9477794829b",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Age_Years",
+            "dataType": "double",
+            "sourceColumn": "Age_Years",
+            "lineageTag": "368ae8b1-a020-4228-8762-223b92ce95ee",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "0.0"
+          },
+          {
+            "name": "Age_Band",
+            "dataType": "string",
+            "sourceColumn": "Age_Band",
+            "lineageTag": "40ff2993-cd1a-4d5a-bcaf-0de2b28cb21c",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "sortByColumn": "Age_Band_Order"
+          },
+          {
+            "name": "Age_Band_Order",
+            "dataType": "int64",
+            "sourceColumn": "Age_Band_Order",
+            "lineageTag": "e2c8b245-a12f-453f-bdb6-07c495e8d04d",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "isHidden": true
+          },
+          {
+            "name": "Tenure_Years",
+            "dataType": "double",
+            "sourceColumn": "Tenure_Years",
+            "lineageTag": "2cb99178-1511-4c03-a583-de8ec5628af9",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "0.0"
+          },
+          {
+            "name": "Tenure_Band",
+            "dataType": "string",
+            "sourceColumn": "Tenure_Band",
+            "lineageTag": "f07ff0b2-9173-4b0f-8846-78e53fd56b15",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "sortByColumn": "Tenure_Band_Order"
+          },
+          {
+            "name": "Tenure_Band_Order",
+            "dataType": "int64",
+            "sourceColumn": "Tenure_Band_Order",
+            "lineageTag": "4ddd707f-d27f-43b5-9552-e2fafe69548b",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Employees",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Source_Workbook{[Item=\"Employees\",Kind=\"Sheet\"]}[Data],",
+                "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    TrimmedText = Table.TransformColumns(PromotedHeaders, {{\"Employee_ID\", each if _ = null then null else Text.Trim(Text.Clean(_)), type text}, {\"Department\", each if _ = null then null else Text.Trim(Text.Clean(_)), type text}, {\"Exit_Reason\", each if _ = null then null else Text.Trim(Text.Clean(_)), type text}, {\"Exit_Type\", each if _ = null then null else Text.Trim(Text.Clean(_)), type text}, {\"Hire_Source\", each if _ = null then null else Text.Trim(Text.Clean(_)), type text}}),",
+                "    ChangedTypes = Table.TransformColumnTypes(TrimmedText, {{\"Date_of_Birth\", type date}, {\"Join_Date\", type date}, {\"Exit_Date\", type date}, {\"Gender\", type text}, {\"Job_Level\", type text}, {\"Location_ID\", type text}, {\"Employment_Type\", type text}, {\"Education\", type text}, {\"Monthly_Salary_LKR\", type number}}),",
+                "    GenderLabels = Table.TransformColumns(ChangedTypes, {{\"Gender\", each if _ = \"M\" then \"Male\" else if _ = \"F\" then \"Female\" else \"Not stated\", type text}}),",
+                "    RemovedDuplicates = Table.Distinct(GenderLabels, {\"Employee_ID\"}),",
+                "    MergedDepartment = Table.NestedJoin(RemovedDuplicates, {\"Department\"}, Dim_Department, {\"Department\"}, \"Dept\", JoinKind.LeftOuter),",
+                "    ExpandedDepartment = Table.ExpandTableColumn(MergedDepartment, \"Dept\", {\"Dept_ID\", \"Job_Family\"}),",
+                "    Grades = Table.TransformColumnTypes(Table.PromoteHeaders(Source_Workbook{[Item=\"Salary_Grades\",Kind=\"Sheet\"]}[Data], [PromoteAllScalars=true]), {{\"Salary_Mid_LKR\", type number}}),",
+                "    MergedGrade = Table.NestedJoin(ExpandedDepartment, {\"Job_Family\", \"Job_Level\"}, Grades, {\"Job_Family\", \"Job_Level\"}, \"Grade\", JoinKind.LeftOuter),",
+                "    ExpandedGrade = Table.ExpandTableColumn(MergedGrade, \"Grade\", {\"Salary_Mid_LKR\"}),",
+                "    LastReview = Table.Group(Performance_Staging, {\"Employee_ID\"}, {{\"Last_Rating\", each Table.Max(_, \"Review_Year\")[Rating], Int64.Type}}),",
+                "    MergedRating = Table.NestedJoin(ExpandedGrade, {\"Employee_ID\"}, LastReview, {\"Employee_ID\"}, \"Review\", JoinKind.LeftOuter),",
+                "    ExpandedRating = Table.ExpandTableColumn(MergedRating, \"Review\", {\"Last_Rating\"}),",
+                "    AsAtDate = #date(2025, 12, 31),",
+                "    AddedIsActive = Table.AddColumn(ExpandedRating, \"Is_Active\", each [Exit_Date] = null, type logical),",
+                "    AddedRegrettable = Table.AddColumn(AddedIsActive, \"Is_Regrettable\", each [Exit_Type] = \"Voluntary\" and [Last_Rating] <> null and [Last_Rating] >= 4, type logical),",
+                "    AddedCompaRatio = Table.AddColumn(AddedRegrettable, \"Compa_Ratio\", each Number.Round([Monthly_Salary_LKR] / [Salary_Mid_LKR], 3), type number),",
+                "    AddedAge = Table.AddColumn(AddedCompaRatio, \"Age_Years\", each Number.Round(Duration.Days((if [Exit_Date] = null then AsAtDate else [Exit_Date]) - [Date_of_Birth]) / 365.25, 1), type number),",
+                "    AddedAgeBand = Table.AddColumn(AddedAge, \"Age_Band\", each if [Age_Years] < 25 then \"Under 25\" else if [Age_Years] < 30 then \"25-29\" else if [Age_Years] < 35 then \"30-34\" else if [Age_Years] < 40 then \"35-39\" else if [Age_Years] < 45 then \"40-44\" else \"45+\", type text),",
+                "    AddedAgeOrder = Table.AddColumn(AddedAgeBand, \"Age_Band_Order\", each List.PositionOf({\"Under 25\", \"25-29\", \"30-34\", \"35-39\", \"40-44\", \"45+\"}, [Age_Band]), Int64.Type),",
+                "    AddedTenure = Table.AddColumn(AddedAgeOrder, \"Tenure_Years\", each Number.Round(Duration.Days((if [Exit_Date] = null then AsAtDate else [Exit_Date]) - [Join_Date]) / 365.25, 1), type number),",
+                "    AddedTenureBand = Table.AddColumn(AddedTenure, \"Tenure_Band\", each if [Tenure_Years] < 1 then \"Under 1 year\" else if [Tenure_Years] < 2 then \"1-2 years\" else if [Tenure_Years] < 5 then \"2-5 years\" else \"5+ years\", type text),",
+                "    AddedTenureOrder = Table.AddColumn(AddedTenureBand, \"Tenure_Band_Order\", each List.PositionOf({\"Under 1 year\", \"1-2 years\", \"2-5 years\", \"5+ years\"}, [Tenure_Band]), Int64.Type),",
+                "    RemovedHelperColumns = Table.RemoveColumns(AddedTenureOrder, {\"Department\", \"Job_Family\"})",
+                "in",
+                "    RemovedHelperColumns"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "Recruitment",
+        "lineageTag": "83300fe9-2d0b-471a-a7d8-b2639e6db862",
+        "columns": [
+          {
+            "name": "Requisition_ID",
+            "dataType": "string",
+            "sourceColumn": "Requisition_ID",
+            "lineageTag": "4aeef28c-47c9-4780-bc17-2443a95e6b4e",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Dept_ID",
+            "dataType": "string",
+            "sourceColumn": "Dept_ID",
+            "lineageTag": "d8e36e26-97d4-4837-af97-1a534ba06bb6",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Job_Level",
+            "dataType": "string",
+            "sourceColumn": "Job_Level",
+            "lineageTag": "c34f92cb-6970-45f0-9195-67fa37cfd185",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Location_ID",
+            "dataType": "string",
+            "sourceColumn": "Location_ID",
+            "lineageTag": "6ee2a26d-8ddb-49e3-aeea-04f19d52b2a5",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Open_Date",
+            "dataType": "dateTime",
+            "sourceColumn": "Open_Date",
+            "lineageTag": "022edc18-21eb-4866-b8f7-0e11b7f200fd",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "dd mmm yyyy"
+          },
+          {
+            "name": "Offer_Accepted_Date",
+            "dataType": "dateTime",
+            "sourceColumn": "Offer_Accepted_Date",
+            "lineageTag": "d1b00630-a83c-46a9-a7be-6acc88b91764",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "dd mmm yyyy"
+          },
+          {
+            "name": "Status",
+            "dataType": "string",
+            "sourceColumn": "Status",
+            "lineageTag": "e3ff57ae-1942-4b4a-bfaf-e07227066f1f",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Hire_Source",
+            "dataType": "string",
+            "sourceColumn": "Hire_Source",
+            "lineageTag": "8efd32a9-2c93-48cf-87c5-528f52dde844",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Applicants",
+            "dataType": "int64",
+            "sourceColumn": "Applicants",
+            "lineageTag": "5c6f87e2-e46f-40e7-ac6f-8f140e431431",
+            "summarizeBy": "sum",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "#,0"
+          },
+          {
+            "name": "Interviewed",
+            "dataType": "int64",
+            "sourceColumn": "Interviewed",
+            "lineageTag": "907a36c8-2c6c-4aeb-abc9-7b9977895286",
+            "summarizeBy": "sum",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "#,0"
+          },
+          {
+            "name": "Offers_Made",
+            "dataType": "int64",
+            "sourceColumn": "Offers_Made",
+            "lineageTag": "9b45b1fa-9fdb-42f5-898c-d64f93e6f457",
+            "summarizeBy": "sum",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "#,0"
+          },
+          {
+            "name": "Offers_Accepted",
+            "dataType": "int64",
+            "sourceColumn": "Offers_Accepted",
+            "lineageTag": "02938fee-0546-4d45-bc19-ad5582bd32a3",
+            "summarizeBy": "sum",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "#,0"
+          },
+          {
+            "name": "Recruitment_Cost_LKR",
+            "dataType": "double",
+            "sourceColumn": "Recruitment_Cost_LKR",
+            "lineageTag": "d85d3dea-88c0-4cd5-95b9-600886f8cdf7",
+            "summarizeBy": "sum",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "#,0"
+          },
+          {
+            "name": "Employee_ID",
+            "dataType": "string",
+            "sourceColumn": "Employee_ID",
+            "lineageTag": "19b72bcd-c893-4a1a-b5cd-80adc6e887f8",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Time_to_Hire_Days",
+            "dataType": "int64",
+            "sourceColumn": "Time_to_Hire_Days",
+            "lineageTag": "d07a7ca1-8c18-4153-a2ce-01afc4fb7e0e",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Recruitment",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Source_Workbook{[Item=\"Recruitment\",Kind=\"Sheet\"]}[Data],",
+                "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    TrimmedText = Table.TransformColumns(PromotedHeaders, {{\"Status\", each if _ = null then null else Text.Trim(Text.Clean(_)), type text}, {\"Hire_Source\", each if _ = null then null else Text.Trim(Text.Clean(_)), type text}}),",
+                "    ChangedTypes = Table.TransformColumnTypes(TrimmedText, {{\"Requisition_ID\", type text}, {\"Dept_ID\", type text}, {\"Job_Level\", type text}, {\"Location_ID\", type text}, {\"Open_Date\", type date}, {\"Offer_Accepted_Date\", type date}, {\"Applicants\", Int64.Type}, {\"Interviewed\", Int64.Type}, {\"Offers_Made\", Int64.Type}, {\"Offers_Accepted\", Int64.Type}, {\"Recruitment_Cost_LKR\", type number}, {\"Employee_ID\", type text}}),",
+                "    RemovedDuplicates = Table.Distinct(ChangedTypes, {\"Requisition_ID\"}),",
+                "    AddedTimeToHire = Table.AddColumn(RemovedDuplicates, \"Time_to_Hire_Days\", each if [Offer_Accepted_Date] = null then null else Duration.Days([Offer_Accepted_Date] - [Open_Date]), Int64.Type)",
+                "in",
+                "    AddedTimeToHire"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "Performance",
+        "lineageTag": "56b83baf-d7f1-4dce-9257-e018db651078",
+        "columns": [
+          {
+            "name": "Employee_ID",
+            "dataType": "string",
+            "sourceColumn": "Employee_ID",
+            "lineageTag": "4b18463b-adbb-4083-9cde-6f5409df8187",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Review_Year",
+            "dataType": "int64",
+            "sourceColumn": "Review_Year",
+            "lineageTag": "95046190-4cc6-4563-b9b6-32d645f8b75f",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "0"
+          },
+          {
+            "name": "Rating",
+            "dataType": "int64",
+            "sourceColumn": "Rating",
+            "lineageTag": "f792b73a-5704-4ef9-8f87-dd533b9bdaf9",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "0"
+          },
+          {
+            "name": "Promoted",
+            "dataType": "string",
+            "sourceColumn": "Promoted",
+            "lineageTag": "84b42c47-e7f0-4c91-a08b-659c6d46e1cd",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Training_Hours",
+            "dataType": "int64",
+            "sourceColumn": "Training_Hours",
+            "lineageTag": "0ca0cf40-2c39-4d07-a919-124549ff80d1",
+            "summarizeBy": "sum",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "0"
+          },
+          {
+            "name": "Review_Date",
+            "dataType": "dateTime",
+            "sourceColumn": "Review_Date",
+            "lineageTag": "872ad272-122d-4210-8d7d-e7cdf43e9ad9",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "dd mmm yyyy"
+          },
+          {
+            "name": "Rating_Label",
+            "dataType": "string",
+            "sourceColumn": "Rating_Label",
+            "lineageTag": "b54b64c2-f3b8-4d9b-ab92-f0e568958c37",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "sortByColumn": "Rating"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Performance",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Performance_Staging,",
+                "    AddedReviewDate = Table.AddColumn(Source, \"Review_Date\", each #date([Review_Year], 12, 31), type date),",
+                "    AddedRatingLabel = Table.AddColumn(AddedReviewDate, \"Rating_Label\", each Text.From([Rating]) & \" - \" & {\"Unsatisfactory\", \"Needs improvement\", \"Meets expectations\", \"Exceeds expectations\", \"Outstanding\"}{[Rating] - 1}, type text)",
+                "in",
+                "    AddedRatingLabel"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "Leave",
+        "lineageTag": "ae365277-374c-425f-a28e-6cc00c5e442c",
+        "columns": [
+          {
+            "name": "Employee_ID",
+            "dataType": "string",
+            "sourceColumn": "Employee_ID",
+            "lineageTag": "24a33117-6706-4c59-917b-523ad2fae505",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Month",
+            "dataType": "dateTime",
+            "sourceColumn": "Month",
+            "lineageTag": "05f95fdc-8ae5-4354-9976-38c9c7144c6f",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "mmm yyyy"
+          },
+          {
+            "name": "Leave_Type",
+            "dataType": "string",
+            "sourceColumn": "Leave_Type",
+            "lineageTag": "de8128b9-fb31-400d-b94a-f5ff4cd36090",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Days",
+            "dataType": "int64",
+            "sourceColumn": "Days",
+            "lineageTag": "97359ef6-53db-4b48-98b9-f27ad49d4e29",
+            "summarizeBy": "sum",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "#,0"
+          },
+          {
+            "name": "Leave_Category",
+            "dataType": "string",
+            "sourceColumn": "Leave_Category",
+            "lineageTag": "9d05a760-c803-47bc-8023-413a67c4978e",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Leave",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Source_Workbook{[Item=\"Leave\",Kind=\"Sheet\"]}[Data],",
+                "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{\"Employee_ID\", type text}, {\"Month\", type date}, {\"Leave_Type\", type text}, {\"Days\", Int64.Type}}),",
+                "    StandardisedLeaveType = Table.TransformColumns(ChangedTypes, {{\"Leave_Type\", each Text.Proper(Text.Trim(_)), type text}}),",
+                "    RemovedDuplicates = Table.Distinct(StandardisedLeaveType),",
+                "    AddedCategory = Table.AddColumn(RemovedDuplicates, \"Leave_Category\", each if [Leave_Type] = \"Annual\" then \"Planned\" else \"Unplanned\", type text)",
+                "in",
+                "    AddedCategory"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "KPI_Targets",
+        "lineageTag": "b62235e1-c52f-4be3-971e-198832cabb5b",
+        "columns": [
+          {
+            "name": "KPI",
+            "dataType": "string",
+            "sourceColumn": "KPI",
+            "lineageTag": "0760385e-fa4f-4a9d-acb5-c57aceba2139",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Target",
+            "dataType": "double",
+            "sourceColumn": "Target",
+            "lineageTag": "bd64b0b5-2553-4f54-97b2-37c88fa591d0",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "0.00"
+          },
+          {
+            "name": "Direction",
+            "dataType": "string",
+            "sourceColumn": "Direction",
+            "lineageTag": "8663ab53-808c-477a-945d-aa344e5c4a7d",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          },
+          {
+            "name": "Note",
+            "dataType": "string",
+            "sourceColumn": "Note",
+            "lineageTag": "85153d00-c0f3-4fc9-a7b3-8059329607ca",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ]
+          }
+        ],
+        "partitions": [
+          {
+            "name": "KPI_Targets",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Source_Workbook{[Item=\"KPI_Targets\",Kind=\"Sheet\"]}[Data],",
+                "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{\"KPI\", type text}, {\"Target\", type number}, {\"Direction\", type text}, {\"Note\", type text}})",
+                "in",
+                "    ChangedTypes"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "Funnel_Stage",
+        "lineageTag": "26b8f459-d9c7-4142-bee0-1c0d40f04475",
+        "columns": [
+          {
+            "name": "Stage_Order",
+            "dataType": "int64",
+            "sourceColumn": "Stage_Order",
+            "lineageTag": "a4939071-4751-4f4e-a9db-087018c4c00e",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "formatString": "0",
+            "isHidden": true
+          },
+          {
+            "name": "Stage",
+            "dataType": "string",
+            "sourceColumn": "Stage",
+            "lineageTag": "6965a5c6-40e9-4aaf-ba90-5756f396e270",
+            "summarizeBy": "none",
+            "annotations": [
+              {
+                "name": "SummarizationSetBy",
+                "value": "Automatic"
+              }
+            ],
+            "sortByColumn": "Stage_Order"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Funnel_Stage",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = #table(type table [Stage_Order = Int64.Type, Stage = text], {{1, \"Applicants\"}, {2, \"Interviewed\"}, {3, \"Offers made\"}, {4, \"Offers accepted\"}})",
+                "in",
+                "    Source"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "6ab111ce-047c-4147-a36f-dd7d698d6dfc",
+        "fromTable": "Employees",
+        "fromColumn": "Dept_ID",
+        "toTable": "Dim_Department",
+        "toColumn": "Dept_ID"
+      },
+      {
+        "name": "4cff8a86-a80d-42a1-8a1e-c470a064b351",
+        "fromTable": "Employees",
+        "fromColumn": "Location_ID",
+        "toTable": "Dim_Location",
+        "toColumn": "Location_ID"
+      },
+      {
+        "name": "848374f8-b9cd-4305-a70e-fdf67d9d5209",
+        "fromTable": "Employees",
+        "fromColumn": "Job_Level",
+        "toTable": "Dim_Job_Level",
+        "toColumn": "Job_Level"
+      },
+      {
+        "name": "b3c4252c-206d-486b-bf42-9e771130696c",
+        "fromTable": "Recruitment",
+        "fromColumn": "Dept_ID",
+        "toTable": "Dim_Department",
+        "toColumn": "Dept_ID"
+      },
+      {
+        "name": "9fce0b01-2d40-41d8-941c-de6591ce788c",
+        "fromTable": "Recruitment",
+        "fromColumn": "Location_ID",
+        "toTable": "Dim_Location",
+        "toColumn": "Location_ID"
+      },
+      {
+        "name": "a180011b-79e8-4b66-95e5-1ee2147abe99",
+        "fromTable": "Recruitment",
+        "fromColumn": "Job_Level",
+        "toTable": "Dim_Job_Level",
+        "toColumn": "Job_Level"
+      },
+      {
+        "name": "5f6b4699-1b06-42bd-847c-cfe800a2dfe9",
+        "fromTable": "Performance",
+        "fromColumn": "Employee_ID",
+        "toTable": "Employees",
+        "toColumn": "Employee_ID"
+      },
+      {
+        "name": "01dadd46-ad63-4847-b239-f9b0fafb40e4",
+        "fromTable": "Leave",
+        "fromColumn": "Employee_ID",
+        "toTable": "Employees",
+        "toColumn": "Employee_ID"
+      },
+      {
+        "name": "5f908193-9778-416f-b171-5426035d58c7",
+        "fromTable": "Leave",
+        "fromColumn": "Month",
+        "toTable": "Dim_Date",
+        "toColumn": "Date"
+      },
+      {
+        "name": "597a58ad-7f9e-4be9-bb93-a31b63b0630b",
+        "fromTable": "Performance",
+        "fromColumn": "Review_Date",
+        "toTable": "Dim_Date",
+        "toColumn": "Date"
+      },
+      {
+        "name": "1d386092-9db4-438b-863f-08924ccf6661",
+        "fromTable": "Recruitment",
+        "fromColumn": "Offer_Accepted_Date",
+        "toTable": "Dim_Date",
+        "toColumn": "Date"
+      },
+      {
+        "name": "f66266e4-5aa5-4b9f-95da-bb39ab5f4004",
+        "fromTable": "Employees",
+        "fromColumn": "Join_Date",
+        "toTable": "Dim_Date",
+        "toColumn": "Date",
+        "isActive": false
+      },
+      {
+        "name": "0a941ca8-5e69-4414-8926-e3200825b9d5",
+        "fromTable": "Employees",
+        "fromColumn": "Exit_Date",
+        "toTable": "Dim_Date",
+        "toColumn": "Date",
+        "isActive": false
+      }
+    ],
+    "expressions": [
+      {
+        "name": "ExcelFilePath",
+        "kind": "m",
+        "lineageTag": "dbdb20f5-89f1-4603-8c33-599b1b6297f2",
+        "expression": "\"C:\\PearlMove_HR\\PearlMove_HR_Data_2022-2025.xlsx\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Text"
+          }
+        ]
+      },
+      {
+        "name": "Source_Workbook",
+        "kind": "m",
+        "lineageTag": "cde2df88-454e-4171-be6e-1b547075f1eb",
+        "expression": [
+          "let",
+          "    Source = Excel.Workbook(File.Contents(ExcelFilePath), null, true)",
+          "in",
+          "    Source"
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "Performance_Staging",
+        "kind": "m",
+        "lineageTag": "2ce2e057-0547-4427-bcd6-bb0e85951cde",
+        "expression": [
+          "let",
+          "    Source = Source_Workbook{[Item=\"Performance\",Kind=\"Sheet\"]}[Data],",
+          "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+          "    ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{\"Employee_ID\", type text}, {\"Review_Year\", Int64.Type}, {\"Rating\", Int64.Type}, {\"Promoted\", type text}, {\"Training_Hours\", Int64.Type}}),",
+          "    RemovedDuplicates = Table.Distinct(ChangedTypes, {\"Employee_ID\", \"Review_Year\"})",
+          "in",
+          "    RemovedDuplicates"
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      }
+    ],
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"ExcelFilePath\", \"Source_Workbook\", \"Performance_Staging\", \"_Measures\", \"Dim_Department\", \"Dim_Location\", \"Dim_Job_Level\", \"Dim_Date\", \"Employees\", \"Recruitment\", \"Performance\", \"Leave\", \"KPI_Targets\", \"Funnel_Stage\"]"
+      },
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      }
+    ]
+  }
+}

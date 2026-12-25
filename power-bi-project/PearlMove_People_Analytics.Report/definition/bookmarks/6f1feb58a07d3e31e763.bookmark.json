@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/1.4.0/schema.json",
+  "displayName": "Pay and Performance - Table view",
+  "name": "6f1feb58a07d3e31e763",
+  "options": {
+    "targetVisualNames": [
+      "4eba50bda1160a983fd3",
+      "11bb3d0f5a659bd59168"
+    ],
+    "applyOnlyToTargetVisuals": true,
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "6b4e43225424f5cacc9c",
+    "sections": {
+      "6b4e43225424f5cacc9c": {
+        "visualContainers": {
+          "4eba50bda1160a983fd3": {
+            "singleVisual": {
+              "visualType": "pivotTable",
+              "objects": {}
+            }
+          },
+          "11bb3d0f5a659bd59168": {
+            "singleVisual": {
+              "visualType": "clusteredColumnChart",
+              "objects": {},
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

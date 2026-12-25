@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/1.4.0/schema.json",
+  "displayName": "Recruitment - Table view",
+  "name": "d4d0e7e4bfcb8eb1b8dd",
+  "options": {
+    "targetVisualNames": [
+      "67c26092d507837d5f61",
+      "74de5e6f2ba08284f7a9"
+    ],
+    "applyOnlyToTargetVisuals": true,
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "0f5ec7b0b788241d9ca7",
+    "sections": {
+      "0f5ec7b0b788241d9ca7": {
+        "visualContainers": {
+          "67c26092d507837d5f61": {
+            "singleVisual": {
+              "visualType": "pivotTable",
+              "objects": {}
+            }
+          },
+          "74de5e6f2ba08284f7a9": {
+            "singleVisual": {
+              "visualType": "lineClusteredColumnComboChart",
+              "objects": {},
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

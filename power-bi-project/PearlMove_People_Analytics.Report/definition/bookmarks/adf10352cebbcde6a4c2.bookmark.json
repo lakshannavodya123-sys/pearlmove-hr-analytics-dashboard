@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/1.4.0/schema.json",
+  "displayName": "Pay and Performance - Chart view",
+  "name": "adf10352cebbcde6a4c2",
+  "options": {
+    "targetVisualNames": [
+      "11bb3d0f5a659bd59168",
+      "4eba50bda1160a983fd3"
+    ],
+    "applyOnlyToTargetVisuals": true,
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "6b4e43225424f5cacc9c",
+    "sections": {
+      "6b4e43225424f5cacc9c": {
+        "visualContainers": {
+          "11bb3d0f5a659bd59168": {
+            "singleVisual": {
+              "visualType": "clusteredColumnChart",
+              "objects": {}
+            }
+          },
+          "4eba50bda1160a983fd3": {
+            "singleVisual": {
+              "visualType": "pivotTable",
+              "objects": {},
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
